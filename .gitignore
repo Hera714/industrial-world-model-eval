@@ -2,6 +2,12 @@ __pycache__/
 *.py[cod]
 .venv/
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+/docs/interview/
+/.local/
 .pytest_cache/
 
 # 本地外部依赖与构建源码
