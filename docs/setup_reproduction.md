@@ -1,6 +1,6 @@
 # 从零准备 BOPTEST 与 Agent 演示
 
-本文面向 Linux / WSL 2。下面区分“资产准备”和“开始评测”：README 的三分钟计时只指资产、镜像和服务都已就绪之后的一次运行，不包含下载和构建。BOPTEST 是仿真平台，硬件与网络状态会影响时间。
+本文面向 Linux / WSL 2。下面区分“资产准备”和“开始评测”：已归档的容器计时只指资产、镜像和服务都已就绪之后的一次运行，不包含下载和构建。BOPTEST 是仿真平台，硬件与网络状态会影响时间。
 
 ## 1. 下载项目与准备 Python
 
@@ -118,6 +118,36 @@ PY
 python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 ```
 
-命令输出 run 目录；其中 `config.yaml`、`metrics.json`、`trajectories.csv`、`status.json`、`input_hashes.json` 和日志可追溯本次运行。可用 `python scripts/check_week7.py --run <实际run目录>` 检查。Agent CPU 容器和真实自然语言演示命令见 [README](../README.md#在-cpu-容器中复现)。
+命令输出 run 目录；其中 `config.yaml`、`metrics.json`、`trajectories.csv`、`status.json`、`input_hashes.json` 和日志可追溯本次运行。可用 `python scripts/check_week7.py --run <实际run目录>` 检查。Agent CPU 容器和真实自然语言演示命令见下节。
 
 提交代码前先看 `git status`。新产生的本地 run、MLflow 和 Agent session 默认被忽略；确需公开某一次结果时，先检查内容，再有选择地 `git add -f <路径>`。已有已跟踪文件不会因为新增忽略规则自动退出 Git。
+
+## 6. CPU 容器与受约束 Agent
+
+前提是冻结资产、`external/qwen-agent` 和 BOPTEST 服务均已准备，且 Docker 支持 host networking。以下命令从自然语言运行本地 Agent，项目目录挂载到容器保存结果：
+
+```bash
+docker compose -f deployment/benchmark/compose.yaml build
+docker build -f deployment/agent/Dockerfile -t industrial-agent-week8:local .
+docker run --rm --network host --user "$(id -u):$(id -g)" \
+  -e OMP_NUM_THREADS=4 -e HF_HUB_OFFLINE=1 \
+  -v "$PWD:/workspace" -w /workspace industrial-agent-week8:local \
+  python scripts/run_local_agent.py --device cpu --model-dir external/qwen-agent \
+  --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 \
+  --expected-sha256 dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee \
+  --request '运行 BOPTEST，比较 persistence 和 arx'
+```
+
+已归档单次 CPU 容器实测为 **92.96 秒**，不包括镜像构建和下载；本次目录整理未重新测时。证据见[容器验收记录](../reports/week8/container_timed_verification.json)。更多追踪与续跑见[流水线报告](../reports/week7/week7.md)。LangGraph 的白名单、预算与人工审批见 [Agent 协议](agent_protocol.md)。
+
+## 7. 历史探索与已有结果
+
+根目录 Week 1 / 2 探索脚本已迁入 [`scripts/legacy/`](../scripts/legacy/README.md)。原报告保留当时的命令记录；运行时使用归档路径，数据与输出路径仍按仓库根目录解释。无需重新执行这些探索才能使用正式 Benchmark。
+
+可直接读取已保存的闭环比较表，不连接仿真服务：
+
+```bash
+python -c 'import csv; from pathlib import Path; rows=list(csv.DictReader(Path("reports/week6/results/residual_mlp/control_comparison.csv").open())); print("闭环回合:", len(rows)); print("字段:", list(rows[0]))'
+```
+
+`python scripts/evaluate_week6.py --config configs/experiments/week6_pipeline.yaml --stage verify` 是已有完整结果的验收入口；它需要已记录的文件与冻结资产。`--stage report` 会重建报告和图表，完整 `reproduce_week6.sh` 会重新采集与训练，均不属于只读查看结果。
