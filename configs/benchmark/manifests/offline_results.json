@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source_commit": "8b179d2ca8a2d4576c708c987b3fef11056f47aa",
+  "scope": "Saved metrics only. RMSE read from pairing records, not recomputed from raw predictions.",
+  "inputs_sha256": {
+    "reports/week6/results/training/models.json": "adfdfc114d9c156d47d808436a4871937938eef6d598483c1835728c7acfdee8",
+    "reports/week6/results/residual_mlp/models.json": "d288cad8a4bc0c73c16856d8738e517226f67c6a5f68335842fa04c4b77bfb67",
+    "configs/experiments/week6_boptest.yaml": "073d0dcfa62d46a915c463c473eaefdff492cb59d884cb76fd4060027b8289c2",
+    "configs/experiments/week6_boptest_extensions.yaml": "0e03e79cc32d46904455ff8c3534b7ad5782f7c8c761f310ba55b8b0c1e0faa3",
+    "reports/week6/results/residual_mlp/control_comparison.csv": "134b171577bf9d84f403be2e8c13250e09ba59622f1c0102f227eb555147e820",
+    "reports/week6/results/residual_mlp/policy_ranking/plan_costs.csv": "765f901a058d1f97ea0ba4de35dfb190e95f6f47e54479b5c3f972f3b8c22a8c",
+    "reports/week6/results/residual_mlp/policy_ranking/ranking_by_episode.csv": "f3fda510e1eb746d2e7c872b09b4f421e10b5c9790c2805f1d94b2140ab3b7a3",
+    "reports/week6/results/residual_mlp/policy_ranking/acceptance_summary.csv": "8a73260c9ae73a69ca0ad5d8182a2f06a5891cee6ee9fe7cefc6ee319102c557",
+    "reports/week6/results/consistency/prediction_vs_control_by_episode.csv": "89df364745408f83da89a59426c0ee2f9fac96db7fa1bff027860e5eb07d5613",
+    "reports/week6/results/consistency/prediction_vs_control_reference.csv": "77fe5461f9e77de4b55440352e5cbf2850f529905bd1460456143e72d9aa258e",
+    "reports/week6/results/consistency/selected_cases.csv": "6b01a5061431cf35c729097908aae58d822551d2d11a32cc93b13f153516c170"
+  }
+}

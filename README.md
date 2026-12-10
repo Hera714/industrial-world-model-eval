@@ -129,11 +129,25 @@ python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 python scripts/check_week7.py --run reports/runs/<run-id>
 ```
 
-直接读取现有实验结果不需要 BOPTEST：
+### Lightweight Offline Results Reproduction
+
+无需启动 BOPTEST、下载模型或重新训练，仅验证**已保存结果**。独立轻量环境只需 `numpy`、`pandas`、`PyYAML`；可选绘图另需 `matplotlib`：
 
 ```bash
-python -c 'import csv; from collections import Counter; from pathlib import Path; rows=list(csv.DictReader(Path("reports/week6/results/residual_mlp/control_comparison.csv").open())); print("闭环回合:", len(rows)); print("字段:", list(rows[0]))'
+python -m pip install numpy pandas PyYAML
+bash scripts/reproduce_main_results.sh
+# 可选：在新输出目录重建现有预测—控制散点（PNG/SVG）
+python -m pip install matplotlib
+bash scripts/reproduce_main_results.sh --plot
 ```
+
+冻结输入合计约 **419 KiB**，不需要下载大型原始预测或检查点才能运行此入口。入口读取 `reports/week6/results/residual_mlp/` 的闭环比较表、固定计划评分与验收表，以及 `consistency/` 的88行配对记录、参考均值与案例；输入及 SHA256 见[离线结果清单](configs/benchmark/manifests/offline_results.json)。复用现有配对和排序函数，核对 **5 类、11 实例、204 回合 = 17 内置参考 + 187 模型回合、1,056 次评分尝试**；同时重算实际有效评分数、可选日期、条件排序一致率及相对同池最优计划的 regret。
+
+每次创建独立的 `.local/offline-results/verified-*/`，输出重算 CSV 和 `verification.json`，**不覆盖冻结数据或以前输出**。可用 `--output <新目录>` 指定位置；缺文件、哈希/格式/身份/计数不一致返回非零状态。图为 **11 实例 × 8 日期 = 88 个模型—日期配对**，展示 day160/292/340 的逐实例均值；这三个日期依天气支持范围选择，非按结果挑选。开环20步末端温度RMSE与12步滚动MPC动作及反馈协议不同，只作描述性对照。预测表没有逐行checkpoint哈希，名称/seed与冻结清单一致不能替代重新验证预测时的加载身份。
+
+### Full BOPTEST Reproduction
+
+轻量入口直接读取已保存配对表中的RMSE，不从逐起点误差重新计算；其原生成链为 `analyze_week6_consistency.py` 读取 `residual_mlp/open_comparison.csv`。上述轻量命令不重新认证全部原始轨迹、共享天气或模型推理。重新采集、训练与真实闭环，以及 `check_week6_closed_loop.py` / `check_week6_policy_ranking.py` 的全轨迹验收，仍需各自完整资产；真实仿真另需 Docker、BOPTEST 服务及冻结配置。见[完整复现指南](docs/setup_reproduction.md)。
 
 GitHub Actions 执行静态检查和上述短单元测试；完整服务集成需另行准备 BOPTEST 和冻结资产，再执行 `BOPTEST_INTEGRATION=1 python -m unittest tests.test_benchmark_integration`。
 
