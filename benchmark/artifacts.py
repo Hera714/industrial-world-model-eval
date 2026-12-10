@@ -1,4 +1,5 @@
 """总说明：管理每次 benchmark 的独立产物目录，原子保存状态、结果与失败上下文，禁止静默覆盖。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 from datetime import datetime, timezone
 import csv
@@ -118,13 +119,13 @@ class RunArtifacts:
         """记录实际输入哈希，包括清单内的数据与上游构建资产；不复制大文件。"""
         references = [self.config['dataset']['manifest'], self.config['env']['assets']]
         references += [s['checkpoint'] for s in self.config['model']['instances']]
-        ledger = json.loads((self.root/self.config['dataset']['manifest']['path']).read_text())
+        ledger = json.loads((resolve_path(self.root, self.config['dataset']['manifest']['path'])).read_text())
         references += [entry['file'] for entry in ledger['episodes']]
-        assets = json.loads((self.root/self.config['env']['assets']['path']).read_text())
+        assets = json.loads((resolve_path(self.root, self.config['env']['assets']['path'])).read_text())
         references += [dict(path=p, sha256=h) for p, h in assets['sha256'].items()]
         files = {}
         for spec in references:
-            actual = hashlib.sha256((self.root/spec['path']).read_bytes()).hexdigest()
+            actual = hashlib.sha256((resolve_path(self.root, spec['path'])).read_bytes()).hexdigest()
             if actual != spec['sha256']:
                 raise ValueError('Input changed during run initialization: '+spec['path'])
             files[spec['path']] = actual

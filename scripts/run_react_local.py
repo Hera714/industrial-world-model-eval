@@ -13,7 +13,7 @@ def main():
     for name,digest in manifest['metadata_sha256'].items():assert hashlib.sha256((folder/name).read_bytes()).hexdigest()==digest
     model=LocalGenerator(str(folder),manifest['revision']);decide=LocalToolDecider(model)
     result=run_react('在 BOPTEST 中测试 arx',decide,max_turns=8,tool=invoke)
-    output=ROOT/'reports/week8/react_real_execution.json';output.write_text(json.dumps(dict(model=manifest['repository'],revision=manifest['revision'],
+    output=ROOT/'reports/agent_orchestration/react_real_execution.json';output.write_text(json.dumps(dict(model=manifest['repository'],revision=manifest['revision'],
         model_sha256=manifest['weight_sha256'],prompt=PROMPT,prompt_sha256=hashlib.sha256(PROMPT.encode()).hexdigest(),
         temperature=0,mode='real_boptest',result=result),ensure_ascii=False,indent=2))
     print(output)

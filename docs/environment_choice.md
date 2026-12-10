@@ -1,6 +1,6 @@
-# Week 3 主环境：Siemens Industrial Benchmark
+# simulator baselines 主环境：Siemens Industrial Benchmark
 
-选择 IB Python 版，沿用 Week 2 的连续控制评测流程，并引入部分可观测、动作延迟和随机动态。BOPTEST 留作第二平台。
+选择 IB Python 版，沿用 thermal control 的连续控制评测流程，并引入部分可观测、动作延迟和随机动态。BOPTEST 留作第二平台。
 
 ## 版本与复现
 

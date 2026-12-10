@@ -1,4 +1,4 @@
-"""Read-only verification of saved Week 6 results; never loads models or BOPTEST."""
+"""Read-only verification of saved boptest prediction control results; never loads models or BOPTEST."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -12,10 +12,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from benchmark.paths import current_relative
+from benchmark.paths import resolve_path
 from evaluators.consistency import compare_prediction_control, score_fixed_action_plans
 
-BASE = Path('reports/week6/results')
-MANIFEST = Path('configs/benchmark/manifests/offline_results.json')
+BASE = Path('reports/boptest_prediction_control/results')
+MANIFEST = Path('configs/benchmark/manifests/offline_results_migrated.json')
 
 
 def require(condition, message):
@@ -24,7 +26,7 @@ def require(condition, message):
 
 
 def read_csv(root, relative, columns):
-    frame = pd.read_csv(root / relative, skipinitialspace=True)
+    frame = pd.read_csv(resolve_path(root, relative), skipinitialspace=True)
     frame.columns = frame.columns.str.strip()
     for column in frame:
         if pd.api.types.is_string_dtype(frame[column]):
@@ -41,22 +43,22 @@ def equal(actual, expected, label):
 
 
 def verify(root):
-    manifest = json.loads((root / MANIFEST).read_text(encoding='utf-8'))
+    manifest = json.loads((resolve_path(root, MANIFEST)).read_text(encoding='utf-8'))
     hashes = {}
     for relative, expected in manifest['inputs_sha256'].items():
-        path = root / relative
+        path = resolve_path(root, relative)
         require(path.is_file(), f'Missing input: {relative}; restore it from the published repository')
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         require(digest == expected, f'Input SHA256 mismatch: {relative}')
         hashes[relative] = digest
     specifications = []
     for name in ['training/models.json', 'residual_mlp/models.json']:
-        specifications.extend(json.loads((root / BASE / name).read_text())['models'])
+        specifications.extend(json.loads((resolve_path(root, BASE) / name).read_text())['models'])
     identities = {spec['name']: spec for spec in specifications}
     require(len(specifications) == len(identities) == 11, 'Expected 11 unique model instances')
     require(len({spec['kind'] for spec in specifications}) == 5, 'Expected five model families')
-    config = yaml.safe_load((root / 'configs/experiments/week6_boptest.yaml').read_text())
-    extension = yaml.safe_load((root / 'configs/experiments/week6_boptest_extensions.yaml').read_text())
+    config = yaml.safe_load((root / 'configs/experiments/boptest_dynamics_setup.yaml').read_text())
+    extension = yaml.safe_load((root / 'configs/experiments/boptest_scenario_extensions.yaml').read_text())
     references = extension['primary_reference_episodes']
     episodes = {e['episode_id'] for e in config['episodes'] if e['split'] not in ('train', 'val')} | set(references)
     require(len(episodes) == 8 and len(set(references)) == 3, 'Unexpected evaluation dates')
@@ -159,7 +161,7 @@ def verify(root):
             require(len(match) == 1, 'Representative case missing model/date')
             equal(match.rmse.iloc[0], getattr(row, 'rmse_' + suffix), 'Case RMSE')
             equal(match.cost.iloc[0], getattr(row, 'cost_' + suffix), 'Case cost')
-            require(getattr(row, 'trace_' + suffix) == (BASE / 'closed_loop' / (match.run_id.iloc[0] + '.csv')).as_posix(), 'Case trace identity mismatch')
+            require(current_relative(getattr(row, 'trace_' + suffix)) == (BASE / 'closed_loop' / (match.run_id.iloc[0] + '.csv')).as_posix(), 'Case trace identity mismatch')
     result = dict(status='passed', model_families=len({s['kind'] for s in specifications}), model_instances=len(identities),
                   closed_loop_episodes=len(control), embedded_episodes=embedded, model_episodes=len(control)-embedded,
                   scored_steps=int(control.steps.sum()), fixed_plan_scoring_attempts=len(plans),
@@ -167,7 +169,7 @@ def verify(root):
                   selectable_model_dates=int(rankings.selected_policy.notna().sum()), model_date_rankings=len(rankings),
                   paired_model_dates=len(paired), reference_dates=references, inputs_sha256=hashes,
                   limits=['Saved-metric verification, not a fresh simulation or model inference.',
-                          'RMSE is read from the frozen 88-row pairing table, not recalculated from endpoint_errors or open_comparison; source generation is scripts/analyze_week6_consistency.py.',
+                          'RMSE is read from the frozen 88-row pairing table, not recalculated from endpoint_errors or open_comparison; source generation is scripts/analyze_prediction_control_consistency.py.',
                           'Names/families/seeds and saved control checkpoint hashes match manifests; pairing hashes belong to control and cannot authenticate the checkpoint used for prediction.',
                           '20-step fixed-action endpoint RMSE and 12-step rolling MPC use different actions and feedback; association is not causation.',
                           'No full raw-trajectory, shared-weather or checkpoint-byte verification in this lightweight command.',

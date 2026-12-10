@@ -1,4 +1,5 @@
 """动作条件动力学统一契约，外部使用物理单位 NumPy，模型内部处理设备。"""
+from benchmark.paths import resolve_path
 from abc import ABC, abstractmethod
 import numpy as np
 
@@ -59,7 +60,7 @@ def load_dynamics(spec, root='.', device='cpu', hashes=None):
     """按配置加载模型并校验可选 SHA-256，外部始终使用物理单位数组。"""
     from pathlib import Path
     import hashlib
-    path = Path(root)/spec['checkpoint'] if spec.get('checkpoint') else None
+    path = resolve_path(Path(root), spec['checkpoint']) if spec.get('checkpoint') else None
     expected = spec.get('sha256') or (hashes or {}).get(spec.get('checkpoint'))
     if expected and path is not None:
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
@@ -106,7 +107,7 @@ def load_boptest_dynamics(spec, root='.'):
     from pathlib import Path
     import hashlib
     from models.boptest_dynamics import BoptestHistoryModel
-    path = Path(root) / spec['checkpoint']
+    path = resolve_path(Path(root), spec['checkpoint'])
     if hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
         raise ValueError('BOPTEST checkpoint SHA256 mismatch')
     model = BoptestHistoryModel.load(path)

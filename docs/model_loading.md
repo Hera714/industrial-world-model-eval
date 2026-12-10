@@ -1,8 +1,8 @@
-# Week 5 统一模型加载约定
+# dynamics evaluation 统一模型加载约定
 
 ## 加载和物理尺度
 
-统一入口为 `models.dynamics_base.load_dynamics(spec, root, device='cpu', hashes=None)`。`spec` 沿用 Week 5 配置中的模型条目；`hashes` 传入配置顶层的 `sha256` 映射，逐文件检查检查点。条目中的 `sha256` 优先。未提供哈希时仅加载，不宣称已核验版本。
+统一入口为 `models.dynamics_base.load_dynamics(spec, root, device='cpu', hashes=None)`。`spec` 沿用 dynamics evaluation 配置中的模型条目；`hashes` 传入配置顶层的 `sha256` 映射，逐文件检查检查点。条目中的 `sha256` 优先。未提供哈希时仅加载，不宣称已核验版本。
 
 支持 persistence、linear、action_mlp、ib_mlp、ib_history_mlp、ib_gru。热工 MLP 检查点自行区分直接状态和残差预测。所有入口返回 NumPy 数组；神经网络在内部迁移到指定 PyTorch 设备，线性与 Persistence 在 CPU 上计算。不可用设备由 PyTorch 明确报错，不静默切换。
 
@@ -22,7 +22,7 @@ IB 历史模型先调用 `reset(observation_history=..., action_history=...)`，
 
 ## 核验
 
-运行 `python scripts/check_week5_model_loading.py`。结果写入 `reports/week5/results/model_loading_checks.json`。
+运行 `python scripts/check_dynamics_model_loading.py`。结果写入 `reports/dynamics_evaluation/results/model_loading_checks.json`。
 
 检查覆盖 8 个热工配置与 9 个 IB 检查点：热工单样本与批量一致、非法数值拒绝；IB 与原始网络同设备预测一致、A/B/A 调用互不影响、显式历史入口一致、空重置后必须重新初始化。旧预测文件与 CPU 加载结果的最大差异单独保存，不把跨设备文件逐位一致作为通过条件。后续正式评测须固定设备与精度并重新导出预测。
 

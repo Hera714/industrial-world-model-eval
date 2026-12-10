@@ -1,4 +1,4 @@
-# Week8 第一版可执行范围；不能由模型自行扩大。
+# agent orchestration 第一版可执行范围；不能由模型自行扩大。
 version: '1.0'
 environments: [boptest]
 case: bestest_hydronic_heat_pump

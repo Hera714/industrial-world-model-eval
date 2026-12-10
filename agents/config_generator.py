@@ -17,7 +17,7 @@ def config_from_intent(intent):
     if not isinstance(names,list) or not names or any(not isinstance(n,str) for n in names) or len(set(names))!=len(names):
         raise ValueError('INVALID_MODELS: models 必须为非空且不重复的模型名称列表')
     config=yaml.safe_load((ROOT/'configs/benchmark/boptest_smoke.yaml').read_text())
-    frozen=yaml.safe_load((ROOT/'configs/benchmark/boptest_week6.yaml').read_text())
+    frozen=yaml.safe_load((ROOT/'configs/benchmark/boptest_full_benchmark.yaml').read_text())
     lookup={m['name']:m for m in frozen['model']['instances']}
     unknown=set(names)-set(lookup)
     if unknown: raise ValueError('MODEL_NOT_ALLOWED: '+str(sorted(unknown)))

@@ -1,6 +1,6 @@
-# Week 4 动作条件转移数据规范
+# action conditioned dynamics 动作条件转移数据规范
 
-格式版本为 1.0。第一版适用于 SimpleThermalEnv，采集入口为 data.collect_trajectories.collect_episodes，返回 DataFrame。保留 Week 2 的标量列以兼容线性辨识，新增规范字段中的数组以 JSON 字符串表示。CSV 读取后使用 json.loads 恢复数组。
+格式版本为 1.0。第一版适用于 SimpleThermalEnv，采集入口为 data.collect_trajectories.collect_episodes，返回 DataFrame。保留 thermal control 的标量列以兼容线性辨识，新增规范字段中的数组以 JSON 字符串表示。CSV 读取后使用 json.loads 恢复数组。
 
 ## 转移与时间对齐
 

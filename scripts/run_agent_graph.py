@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse,hashlib,json,sqlite3,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from benchmark.paths import resolve_path
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 from agents.graph import build_graph
@@ -10,13 +11,13 @@ from agents.local_llm import LocalGenerator
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--thread',required=True)
     parser.add_argument('--request');parser.add_argument('--approve-hash');parser.add_argument('--reject',action='store_true')
-    parser.add_argument('--db',default='reports/week8/graph.sqlite');parser.add_argument('--model-dir',default='external/qwen-agent')
+    parser.add_argument('--db',default='reports/agent_orchestration/graph.sqlite');parser.add_argument('--model-dir',default='external/qwen-agent')
     args=parser.parse_args()
     if sum([bool(args.request),bool(args.approve_hash),args.reject])!=1:parser.error('必须选择 request、approve-hash 或 reject 之一')
-    db=(ROOT/args.db).resolve()
+    db=(resolve_path(ROOT, args.db)).resolve()
     if not db.is_relative_to(ROOT):parser.error('数据库必须位于项目目录')
     db.parent.mkdir(parents=True,exist_ok=True)
-    model_path=(ROOT/args.model_dir).resolve();manifest=json.loads((ROOT/'configs/agent/local_model_manifest.json').read_text())
+    model_path=(resolve_path(ROOT, args.model_dir)).resolve();manifest=json.loads((ROOT/'configs/agent/local_model_manifest.json').read_text())
     # 恢复审批不需要重新加载 LLM；仅生成节点实际调用 generator。
     def generate(request,**kwargs):
         for name,expected in manifest['metadata_sha256'].items():

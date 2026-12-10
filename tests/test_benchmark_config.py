@@ -15,7 +15,7 @@ class BenchmarkConfigTest(unittest.TestCase):
 
     def test_valid_configs_without_network(self):
         with patch('socket.socket.connect',side_effect=AssertionError('Unexpected network')) as connection:
-            for name,count in [('boptest_smoke.yaml',2),('boptest_week6.yaml',11)]:
+            for name,count in [('boptest_smoke.yaml',2),('boptest_full_benchmark.yaml',11)]:
                 config=load_config(ROOT/'configs/benchmark'/name,ROOT)
                 self.assertEqual(len(config['model']['instances']),count)
             connection.assert_not_called()

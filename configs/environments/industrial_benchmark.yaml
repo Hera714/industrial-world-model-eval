@@ -1,4 +1,4 @@
-# Week 3 主环境配置。时间以抽象仿真步计。
+# simulator baselines 主环境配置。时间以抽象仿真步计。
 environment: industrial_benchmark
 upstream:
   repository: https://github.com/siemens/industrialbenchmark

@@ -1,4 +1,6 @@
 """热工概率校准独立扩展：先仅验证集拟合并落盘，再固定参数评估测试集。"""
+from benchmark.paths import evidence_path
+from benchmark.paths import resolve_path
 from pathlib import Path
 import json
 import hashlib
@@ -19,7 +21,7 @@ def validate_config(config,root):
     """检查完整 episode 隔离和锁定资产；不修改模型、切分或既有主评测。"""
     protocol=config['evaluation']
     for path,expected in protocol['sha256'].items():
-        if sha(root/path)!=expected: raise ValueError('Frozen asset changed: '+path)
+        if sha(evidence_path(root, path))!=expected: raise ValueError('Frozen asset changed: '+path)
     split=protocol['data']['split_ids']
     if any(set(split[a])&set(split[b]) for a,b in [('train','val'),('train','test'),('val','test')]):
         raise ValueError('Overlapping episode splits')
@@ -28,9 +30,9 @@ def validate_config(config,root):
 
 def predict_split(config,root,split):
     """各成员独立自由递推/teacher forcing，使用主协议共同起点和天气边界。"""
-    protocol=config['evaluation']; output=root/config['output']/split
+    protocol=config['evaluation']; output=resolve_path(root, config['output'])/split
     output.mkdir(parents=True,exist_ok=True)
-    frame=pd.read_csv(root/protocol['data']['directory']/f'{split}.csv',skipinitialspace=True)
+    frame=pd.read_csv(resolve_path(root, protocol['data']['directory'])/f'{split}.csv',skipinitialspace=True)
     frame.columns=frame.columns.str.strip(); frame['episode_id']=frame.episode_id.str.strip()
     if set(frame.episode_id)!=set(protocol['data']['split_ids'][split]): raise ValueError('Split manifest mismatch')
     episodes=[]; origins=[]
@@ -79,7 +81,7 @@ def calibrate(config_path,root):
     config=yaml.safe_load(Path(config_path).read_text()); protocol=validate_config(config,root)
     torch.set_num_threads(2)
     families,origins=predict_split(config,root,'val')
-    output=root/config['output']; rows=[]
+    output=resolve_path(root, config['output']); rows=[]
     for family,data in families.items():
         for condition in protocol['information']['conditions']:
             for mode in protocol['modes']:
@@ -95,8 +97,8 @@ def calibrate(config_path,root):
         calibration_split='val',calibration_episodes=origins.episode_id.nunique(),calibration_origins=len(origins),
         targets_used='validation targets only; no test targets used',
         caveat='Validation was previously used for model selection; overlapping origins are dependent. No strict exchangeability/coverage guarantee.',
-        source_sha256={str(root.joinpath(name).relative_to(root)):sha(root/name) for name in
-            ('metrics/calibration.py','evaluators/calibration.py','scripts/calibrate_week5.py',
+        source_sha256={str(root.joinpath(name).relative_to(root)):sha(resolve_path(root, name)) for name in
+            ('metrics/calibration.py','evaluators/calibration.py','scripts/calibrate_thermal_intervals.py',
              'models/action_mlp.py','models/dynamics_base.py','evaluators/rollout.py')})
     (output/'calibration_snapshot.json').write_text(json.dumps(snapshot,indent=2))
     return table
@@ -105,11 +107,11 @@ def calibrate(config_path,root):
 def evaluate(config_path,root):
     """只读取冻结 q；测试集用于评价 coverage/width，不重新选择系数或尺度下限。"""
     config=yaml.safe_load(Path(config_path).read_text()); protocol=validate_config(config,root)
-    output=root/config['output']; snapshot=json.loads((output/'calibration_snapshot.json').read_text())
+    output=resolve_path(root, config['output']); snapshot=json.loads((output/'calibration_snapshot.json').read_text())
     if snapshot['config_sha256']!=sha(config_path) or snapshot['calibration_parameters_sha256']!=sha(output/'calibration_parameters.csv'):
         raise ValueError('Calibration assets/config changed; refusing silent test-time refit')
     for relative,expected in snapshot['source_sha256'].items():
-        if sha(root/relative)!=expected: raise ValueError('Calibration/prediction code changed: '+relative)
+        if sha(evidence_path(root, relative))!=expected: raise ValueError('Calibration/prediction code changed: '+relative)
     parameters=pd.read_csv(output/'calibration_parameters.csv')
     torch.set_num_threads(2)
     families,origins=predict_split(config,root,'test')

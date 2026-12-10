@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def run_agent(request, *, endpoint, model, generator=generate_with_llm):
     """异常原样记录并返回失败；工具执行前后写入同一个会话目录。"""
-    folder=ROOT/'reports/week8/sessions'/(datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'_'+uuid.uuid4().hex[:10])
+    folder=ROOT/'reports/agent_orchestration/sessions'/(datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'_'+uuid.uuid4().hex[:10])
     folder.mkdir(parents=True,exist_ok=False)
     state=dict(status='running',request=request,events=[])
     def save():atomic_write(folder/'session.json',json.dumps(state,ensure_ascii=False,indent=2))

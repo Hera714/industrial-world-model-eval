@@ -9,7 +9,7 @@ import sys
 import numpy as np
 
 root = Path(__file__).resolve().parents[1]
-out = root / 'reports/week3/results/industrial_benchmark/upstream'
+out = root / 'reports/simulator_baselines/results/industrial_benchmark/upstream'
 out.mkdir(parents=True, exist_ok=True)
 # 兼容上游旧 NumPy 别名，映射到原先等价的内建类型。
 np.float = float

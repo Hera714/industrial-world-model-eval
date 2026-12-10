@@ -122,7 +122,7 @@ class RunnerTest(unittest.TestCase):
         self.assertTrue(all(r['requested_policies'] == 3 for r in metrics['policy_ranking']))
 
     def test_config_driven_robustness(self):
-        full = load_config(ROOT/'configs/benchmark/boptest_week6.yaml', ROOT)
+        full = load_config(ROOT/'configs/benchmark/boptest_full_benchmark.yaml', ROOT)
         evaluator = self.config['evaluator']
         evaluator['tasks'] = ['robustness']
         evaluator['fault_conditions'] = ['noise_0p1', 'missing_1', 'goal_plus1']
@@ -133,7 +133,7 @@ class RunnerTest(unittest.TestCase):
         metrics = json.loads((path/'metrics.json').read_text())['metrics']
         self.assertEqual(len(metrics['closed_loop']), 6)
 
-    def test_new_mpc_matches_week6_default_search(self):
+    def test_new_mpc_matches_frozen_default_search(self):
         from controllers.boptest_mpc import BoptestShootingMPC
         from benchmark.loaders import load_models
         cfg = self.config

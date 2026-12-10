@@ -1,4 +1,5 @@
 """从既有评测产物确定性生成分析报告；缺失数据明确标记，不推断原因。"""
+from benchmark.paths import resolve_path
 import argparse
 import csv
 import hashlib
@@ -8,9 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURES = (
-    ('误差—预测步长', 'reports/week6/results/residual_mlp/figures/open_loop_error_with_residual.png'),
-    ('OOD 与观测故障', 'reports/week6/results/degradation/weather_minus_reference.png'),
-    ('闭环控制成本', 'reports/week6/results/residual_mlp/figures/closed_loop_kpis_with_residual.png'),
+    ('误差—预测步长', 'reports/boptest_prediction_control/results/residual_mlp/figures/open_loop_error_with_residual.png'),
+    ('OOD 与观测故障', 'reports/boptest_prediction_control/results/degradation/weather_minus_reference.png'),
+    ('闭环控制成本', 'reports/boptest_prediction_control/results/residual_mlp/figures/closed_loop_kpis_with_residual.png'),
 )
 
 
@@ -20,19 +21,19 @@ def _hash(path):
 
 
 def generate(root, output, run_directory=None):
-    """读取 Week 6 结果和指定 run，输出可溯源 Markdown；不修改指标。"""
+    """读取 boptest prediction control 结果和指定 run，输出可溯源 Markdown；不修改指标。"""
     root, output = Path(root).resolve(), Path(output).resolve()
     lines = ['# 自动失败分析报告', '', '本报告根据已有产物生成，不推断相关性的因果关系。',
-             '实验口径与统计单位见 [Week 6 报告](../week6/week6.md)。', '']
+             '实验口径与统计单位见 [boptest prediction control 报告](../boptest_prediction_control/evaluation_report.md)。', '']
     for title, relative in FIGURES:
-        path = root / relative
+        path = resolve_path(root, relative)
         lines += [f'## {title}', '']
         if path.is_file():
             link = Path(os.path.relpath(path, output.parent)).as_posix()
             lines += [f'![{title}]({link})', '', f'来源：`{relative}`；SHA256：`{_hash(path)}`。', '']
         else:
             lines += [f'缺失：`{relative}`；不能分析该项。', '']
-    source = root / 'reports/week6/results/summary/control_by_model.csv'
+    source = root / 'reports/boptest_prediction_control/results/summary/control_by_model.csv'
     lines += ['## 闭环成本与 fallback 示例', '']
     if source.is_file():
         with source.open(newline='', encoding='utf-8-sig') as stream:
@@ -49,7 +50,7 @@ def generate(root, output, run_directory=None):
             lines += ['数据为空或缺少必要字段，无法生成成本表。', '']
     else:
         lines += ['成本汇总文件缺失，无法生成成本表。', '']
-    source = root / 'reports/week6/results/summary/prediction_control_counterexamples.csv'
+    source = root / 'reports/boptest_prediction_control/results/summary/prediction_control_counterexamples.csv'
     lines += ['## 预测—控制不一致案例', '']
     if source.is_file():
         with source.open(newline='', encoding='utf-8-sig') as stream:
@@ -102,10 +103,10 @@ def generate(root, output, run_directory=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--output', default='reports/week8/automatic_generated.md')
+    parser.add_argument('--output', default='reports/agent_orchestration/automatic_generated.md')
     parser.add_argument('--run-directory')
     args = parser.parse_args()
-    print(generate(ROOT, ROOT / args.output, ROOT / args.run_directory if args.run_directory else None))
+    print(generate(ROOT, resolve_path(ROOT, args.output), resolve_path(ROOT, args.run_directory) if args.run_directory else None))
 
 
 if __name__ == '__main__':

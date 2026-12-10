@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse,hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from benchmark.paths import resolve_path
 from agents.rule_baseline import run_rule
 from agents.tools import invoke
 from agents.evaluation_guard import may_execute
@@ -9,12 +10,12 @@ from evaluators.agent import score_cases
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--cases',default='data/agent_eval/week8_cases.json')
+    parser.add_argument('--cases',default='data/agent_eval/agent_request_cases.json')
     parser.add_argument('--output',required=True)
     parser.add_argument('--execute',action='store_true',help='对冻结用例中允许的任务执行真实 BOPTEST；服务故障即停止')
-    args=parser.parse_args();path=ROOT/args.cases
+    args=parser.parse_args();path=resolve_path(ROOT, args.cases)
     data=json.loads(path.read_text());outcomes=[]
-    destination=ROOT/args.output;destination.parent.mkdir(parents=True,exist_ok=True)
+    destination=resolve_path(ROOT, args.output);destination.parent.mkdir(parents=True,exist_ok=True)
     for case in data['cases']:
         # 先离线解析，再独立核对冻结答案，防止误解的指令触发真实运行。
         outcome=run_rule(case['request'],execute=False)

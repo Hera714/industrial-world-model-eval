@@ -4,7 +4,7 @@ from pathlib import Path
 from agents.session_auditor import audit_session
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'reports/week8/sessions/20261125T161119997809Z_c54402617b'
+SOURCE=ROOT/'reports/agent_orchestration/sessions/20261125T161119997809Z_c54402617b'
 
 class SessionAuditTest(unittest.TestCase):
     def setUp(self):

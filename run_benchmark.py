@@ -1,4 +1,5 @@
 """总说明：统一 benchmark 命令行入口；配置预检失败不连接仿真，运行异常保留独立 run 失败上下文。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 import argparse
 import sys
@@ -13,7 +14,7 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
     try:
-        output = run_benchmark(root/args.config, root, resume_from=args.resume_from, tracking_config=(root/args.tracking_config if args.tracking_config else None))
+        output = run_benchmark(resolve_path(root, args.config), root, resume_from=args.resume_from, tracking_config=(resolve_path(root, args.tracking_config) if args.tracking_config else None))
     except Exception as error:
         print(f'Benchmark failed: {type(error).__name__}: {error}', file=sys.stderr)
         return 1

@@ -1,4 +1,5 @@
 """总说明：本地 MLflow 可选追踪；每个 benchmark run 对应一个 MLflow run，记录成功及失败。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 import json, math
 import yaml
@@ -13,7 +14,7 @@ class LocalTracking:
         cfg = yaml.safe_load(Path(config_path).read_text())
         if cfg.get('backend') != 'local_file':
             raise ValueError('tracking.backend: expected local_file')
-        directory = (root/cfg['directory']).resolve()
+        directory = (resolve_path(root, cfg['directory'])).resolve()
         if not directory.is_relative_to(root):
             raise ValueError('tracking.directory must stay inside project')
         self.uri = directory.as_uri()

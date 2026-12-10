@@ -27,7 +27,7 @@ def main():
     corrected=any(e['tool']=='validate_config' and e['observation'].get('ok') for e in events[1:])
     output=dict(model=manifest['repository'],revision=manifest['revision'],test='首次校验故障注入，真实模型自主选择后续动作',
                 simulated_fault=True,real_simulator=False,corrected=corrected,result=result)
-    path=ROOT/'reports/week8/react_validation_correction.json';path.write_text(json.dumps(output,ensure_ascii=False,indent=2))
+    path=ROOT/'reports/agent_orchestration/react_validation_correction.json';path.write_text(json.dumps(output,ensure_ascii=False,indent=2))
     print(json.dumps(dict(corrected=corrected,status=result['status'],path=str(path)),ensure_ascii=False))
 
 if __name__=='__main__':main()

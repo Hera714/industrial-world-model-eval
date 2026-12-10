@@ -24,7 +24,7 @@ class SequenceModel:
 class BenchmarkBoundaryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.config = load_config(ROOT/'configs/benchmark/boptest_week6.yaml', ROOT)
+        cls.config = load_config(ROOT/'configs/benchmark/boptest_full_benchmark.yaml', ROOT)
         cls.features = np.ones((32, 12))
         cls.features[:, :5] = [21., 30., 28., 1., 1.]
 

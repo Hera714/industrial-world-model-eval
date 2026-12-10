@@ -18,13 +18,13 @@ class ReportGeneratorTest(unittest.TestCase):
     def test_uses_actual_file_and_status(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image = root / 'reports/week6/results/degradation/weather_minus_reference.png'
+            image = root / 'reports/boptest_prediction_control/results/degradation/weather_minus_reference.png'
             image.parent.mkdir(parents=True)
             image.write_bytes(b'fixture')
             run = root / 'run'
             run.mkdir()
             (run / 'status.json').write_text('{"status":"failed"}', encoding='utf-8')
-            text = generate(root, root / 'reports/week8/report.md', run).read_text(encoding='utf-8')
+            text = generate(root, root / 'reports/agent_orchestration/report.md', run).read_text(encoding='utf-8')
             self.assertIn('weather_minus_reference.png', text)
             self.assertIn('SHA256', text)
             self.assertIn('状态：`failed`', text)

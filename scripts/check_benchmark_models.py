@@ -7,6 +7,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from benchmark.paths import resolve_path
 from benchmark.loaders import load_models
 
 
@@ -15,7 +16,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', required=True)
     args = parser.parse_args()
-    models = load_models(ROOT / args.config, ROOT)
+    models = load_models(resolve_path(ROOT, args.config), ROOT)
     rows = []
     for name, model in models.items():
         history = np.tile(model.model.mean, (model.length, 1))

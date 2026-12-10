@@ -30,7 +30,7 @@ git clone --branch v0.9.0 --depth 1 https://github.com/ibpsa/project1-boptest.gi
 git -C external/project1-boptest rev-parse HEAD
 ```
 
-预期提交为 `9b1610bf7a108826bb3d22c72bffd2d71d7bb0a9`。固定资产和哈希记录在 `reports/week6/results/assets/manifest.json`。检查本地 FMU：
+预期提交为 `9b1610bf7a108826bb3d22c72bffd2d71d7bb0a9`。固定资产和哈希记录在 `reports/boptest_prediction_control/results/assets/manifest.json`。检查本地 FMU：
 
 ```bash
 sha256sum external/project1-boptest/testcases/bestest_hydronic_heat_pump/models/wrapped.fmu
@@ -57,11 +57,11 @@ git -C external/project1-boptest apply --check ../../deployment/boptest/local-bu
 git -C external/project1-boptest apply ../../deployment/boptest/local-build.patch
 ```
 
-若官方镜像不可拉取，需要先根据上游当前镜像可用性或归档的 MinIO 源码信息处理；本仓库没有完整自动化脚本，不能保证某个镜像源始终可用。使用其他构建方式时，必须重新核实服务端实际加载的 FMU；项目提供 `python scripts/check_week6_deployed.py`，它会创建真实案例并依赖正常运行的 Docker 服务。
+若官方镜像不可拉取，需要先根据上游当前镜像可用性或归档的 MinIO 源码信息处理；本仓库没有完整自动化脚本，不能保证某个镜像源始终可用。使用其他构建方式时，必须重新核实服务端实际加载的 FMU；项目提供 `python scripts/check_boptest_deployed_fmu.py`，它会创建真实案例并依赖正常运行的 Docker 服务。
 
 ## 3. 检查数据、检查点与配置
 
-Week 6 的已跟踪检查点、采集数据、冻结场景清单位于 `reports/week6/results/` 和 `configs/benchmark/manifests/`。先离线核验默认短评测的配置与文件，不会连接 BOPTEST：
+boptest prediction control 的已跟踪检查点、采集数据、冻结场景清单位于 `reports/boptest_prediction_control/results/` 和 `configs/benchmark/manifests/`。先离线核验默认短评测的配置与文件，不会连接 BOPTEST：
 
 ```bash
 python -c 'from pathlib import Path; import yaml; from benchmark.config import validate_config; c=yaml.safe_load(Path("configs/benchmark/boptest_smoke.yaml").read_text()); validate_config(c, Path.cwd()); print("配置和文件校验通过")'
@@ -118,7 +118,7 @@ PY
 python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 ```
 
-命令输出 run 目录；其中 `config.yaml`、`metrics.json`、`trajectories.csv`、`status.json`、`input_hashes.json` 和日志可追溯本次运行。可用 `python scripts/check_week7.py --run <实际run目录>` 检查。Agent CPU 容器和真实自然语言演示命令见下节。
+命令输出 run 目录；其中 `config.yaml`、`metrics.json`、`trajectories.csv`、`status.json`、`input_hashes.json` 和日志可追溯本次运行。可用 `python scripts/check_benchmark_run.py --run <实际run目录>` 检查。Agent CPU 容器和真实自然语言演示命令见下节。
 
 提交代码前先看 `git status`。新产生的本地 run、MLflow 和 Agent session 默认被忽略；确需公开某一次结果时，先检查内容，再有选择地 `git add -f <路径>`。已有已跟踪文件不会因为新增忽略规则自动退出 Git。
 
@@ -128,26 +128,26 @@ python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 
 ```bash
 docker compose -f deployment/benchmark/compose.yaml build
-docker build -f deployment/agent/Dockerfile -t industrial-agent-week8:local .
+docker build -f deployment/agent/Dockerfile -t industrial-agent-orchestration:local .
 docker run --rm --network host --user "$(id -u):$(id -g)" \
   -e OMP_NUM_THREADS=4 -e HF_HUB_OFFLINE=1 \
-  -v "$PWD:/workspace" -w /workspace industrial-agent-week8:local \
+  -v "$PWD:/workspace" -w /workspace industrial-agent-orchestration:local \
   python scripts/run_local_agent.py --device cpu --model-dir external/qwen-agent \
   --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 \
   --expected-sha256 dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee \
   --request '运行 BOPTEST，比较 persistence 和 arx'
 ```
 
-已归档单次 CPU 容器实测为 **92.96 秒**，不包括镜像构建和下载；本次目录整理未重新测时。证据见[容器验收记录](../reports/week8/container_timed_verification.json)。更多追踪与续跑见[流水线报告](../reports/week7/week7.md)。LangGraph 的白名单、预算与人工审批见 [Agent 协议](agent_protocol.md)。
+已归档单次 CPU 容器实测为 **92.96 秒**，不包括镜像构建和下载；本次目录整理未重新测时。证据见[容器验收记录](../reports/agent_orchestration/container_timed_verification.json)。更多追踪与续跑见[流水线报告](../reports/benchmark_engineering/evaluation_report.md)。LangGraph 的白名单、预算与人工审批见 [Agent 协议](agent_protocol.md)。
 
 ## 7. 历史探索与已有结果
 
-根目录 Week 1 / 2 探索脚本已迁入 [`scripts/legacy/`](../scripts/legacy/README.md)。原报告保留当时的命令记录；运行时使用归档路径，数据与输出路径仍按仓库根目录解释。无需重新执行这些探索才能使用正式 Benchmark。
+根目录 time series forecasting / 2 探索脚本已迁入 [`scripts/legacy/`](../scripts/legacy/README.md)。原报告保留当时的命令记录；运行时使用归档路径，数据与输出路径仍按仓库根目录解释。无需重新执行这些探索才能使用正式 Benchmark。
 
 可直接读取已保存的闭环比较表，不连接仿真服务：
 
 ```bash
-python -c 'import csv; from pathlib import Path; rows=list(csv.DictReader(Path("reports/week6/results/residual_mlp/control_comparison.csv").open())); print("闭环回合:", len(rows)); print("字段:", list(rows[0]))'
+python -c 'import csv; from pathlib import Path; rows=list(csv.DictReader(Path("reports/boptest_prediction_control/results/residual_mlp/control_comparison.csv").open())); print("闭环回合:", len(rows)); print("字段:", list(rows[0]))'
 ```
 
-`python scripts/evaluate_week6.py --config configs/experiments/week6_pipeline.yaml --stage verify` 是已有完整结果的验收入口；它需要已记录的文件与冻结资产。`--stage report` 会重建报告和图表，完整 `reproduce_week6.sh` 会重新采集与训练，均不属于只读查看结果。
+`python scripts/run_boptest_evaluation_pipeline.py --config configs/experiments/boptest_evaluation_pipeline.yaml --stage verify` 是已有完整结果的验收入口；它需要已记录的文件与冻结资产。`--stage report` 会重建报告和图表，完整 `reproduce_boptest_evaluation.sh` 会重新采集与训练，均不属于只读查看结果。

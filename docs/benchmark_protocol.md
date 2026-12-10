@@ -1,17 +1,17 @@
-# Week 7 统一Benchmark配置契约 v1.0
+# benchmark engineering 统一Benchmark配置契约 v1.0
 
 ## 任务1交付与入口
 
-统一配置使用YAML，路径以项目根目录解析。`configs/benchmark/boptest_smoke.yaml`包含1个日期、Persistence/ARX两个检查点、8个有效控制步；`boptest_week6.yaml`包含11检查点、8测试日期和任务矩阵。清单为`configs/benchmark/manifests/boptest_week6.json`，记录18块训练/验证/测试身份、时间边界和逐文件SHA256。
+统一配置使用YAML，路径以项目根目录解析。`configs/benchmark/boptest_smoke.yaml`包含1个日期、Persistence/ARX两个检查点、8个有效控制步；`boptest_full_benchmark.yaml`包含11检查点、8测试日期和任务矩阵。清单为`configs/benchmark/manifests/boptest_full_benchmark.json`，记录18块训练/验证/测试身份、时间边界和逐文件SHA256。
 
 ```bash
 conda activate mvp
 python scripts/validate_benchmark.py --config configs/benchmark/boptest_smoke.yaml
-python scripts/validate_benchmark.py --config configs/benchmark/boptest_week6.yaml
+python scripts/validate_benchmark.py --config configs/benchmark/boptest_full_benchmark.yaml
 python -m unittest tests.test_benchmark_config
 ```
 
-Week7 统一 Runner 已接入离线预检、模型加载、BOPTEST 回合、评测与独立产物目录。单独运行配置预检只检查本地资产，不执行仿真。Week6 原复现入口继续可用。
+benchmark engineering 统一 Runner 已接入离线预检、模型加载、BOPTEST 回合、评测与独立产物目录。单独运行配置预检只检查本地资产，不执行仿真。boptest prediction control 原复现入口继续可用。
 
 ## 必填字段
 
@@ -69,7 +69,7 @@ API设定值单位K，模型和控制器单位degC；边界为实验18～24degC�
 
 ```python
 from benchmark.loaders import load_models
-models = load_models("configs/benchmark/boptest_week6.yaml")
+models = load_models("configs/benchmark/boptest_full_benchmark.yaml")
 model = models["arx"]
 # history 为物理单位的 (16, 12) 或 (N, 16, 12) 数组。
 prediction = model.predict(history)
@@ -86,7 +86,7 @@ model.reset()
 验收命令：
 
 ```bash
-python scripts/check_benchmark_models.py --config configs/benchmark/boptest_week6.yaml
+python scripts/check_benchmark_models.py --config configs/benchmark/boptest_full_benchmark.yaml
 python -m unittest tests.test_benchmark_loaders tests.test_benchmark_config
 ```
 
@@ -141,7 +141,7 @@ conda activate mvp
 python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 ```
 
-终端打印本次独立目录；该目录包含配置、逐步轨迹、原始预测、指标、日志及报告。smoke 使用 Persistence、ARX 和内置控制器；修改配置中的模型列表及对应种子即可切换模型。完整矩阵可指定 `configs/benchmark/boptest_week6.yaml`，运行时间显著更长。
+终端打印本次独立目录；该目录包含配置、逐步轨迹、原始预测、指标、日志及报告。smoke 使用 Persistence、ARX 和内置控制器；修改配置中的模型列表及对应种子即可切换模型。完整矩阵可指定 `configs/benchmark/boptest_full_benchmark.yaml`，运行时间显著更长。
 
 在线开环先在服务中重放已记录动作再预测；闭环模型每步规划，动作在服务中执行。历史上下文不计入评分；MPC 规划失败释放覆盖给内置控制器，推进失败不重试。`completed` 表示流程完成，应结合有效比例、fallback 和失败事件解读。预测误差按变量和 episode 保存，并汇总训练种子；排序比较冻结的实际动作计划。
 

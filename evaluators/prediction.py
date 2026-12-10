@@ -1,4 +1,6 @@
+from benchmark.paths import evidence_path
 """读取以摄氏度保存的预测，输出误差表、逐窗口轨迹和图。"""
+from benchmark.paths import resolve_path
 import argparse
 import json
 from pathlib import Path
@@ -59,9 +61,9 @@ def evaluate(input_dir, output_dir, window_index=0):
 
 
 def main():
-    p = argparse.ArgumentParser(description="评测并绘制 Week 1 测试集预测")
-    p.add_argument("--input", default="reports/week1_baselines")
-    p.add_argument("--output", default="reports/week1_evaluation")
+    p = argparse.ArgumentParser(description="评测并绘制 time series forecasting 测试集预测")
+    p.add_argument("--input", default="reports/time_series_forecasting/baselines")
+    p.add_argument("--output", default="reports/time_series_forecasting/forecast_evaluation")
     p.add_argument("--window-index", type=int, default=0)
     args = p.parse_args(); evaluate(args.input, args.output, args.window_index)
 
@@ -104,13 +106,13 @@ def evaluate_one_step(config_path, root='.', device='cpu'):
         raise ValueError('This frozen evaluator supports simple_thermal only')
     # 在开始预测或写结果前核验所有冻结资产，发现变化直接停止。
     for relative, expected in config['sha256'].items():
-        if hashlib.sha256((root/relative).read_bytes()).hexdigest() != expected:
+        if hashlib.sha256((evidence_path(root, relative)).read_bytes()).hexdigest() != expected:
             raise ValueError(f'Frozen file changed: {relative}')
     splits = config['data']['split_ids']
     for a, b in (('train', 'val'), ('train', 'test'), ('val', 'test')):
         if set(splits[a]) & set(splits[b]):
             raise ValueError('Episode splits overlap')
-    frame = pd.read_csv(root/config['data']['directory']/'test.csv', skipinitialspace=True)
+    frame = pd.read_csv(resolve_path(root, config['data']['directory'])/'test.csv', skipinitialspace=True)
     frame.columns = frame.columns.str.strip()
     for column in ('episode_id', 'scenario_id'):
         frame[column] = frame[column].str.strip()
@@ -167,7 +169,7 @@ def evaluate_one_step(config_path, root='.', device='cpu'):
                     exogenous=json.dumps(record['disturbance'].tolist())))
     predictions = pd.DataFrame(rows)
     episodes, summary, seeds = summarize_one_step(predictions)
-    output = root/config['output']/'one_step'
+    output = resolve_path(root, config['output'])/'one_step'
     output.mkdir(parents=True, exist_ok=True)
     predictions.to_csv(output/'predictions.csv.gz', index=False, compression='gzip')
     episodes.to_csv(output/'metrics_by_episode.csv', index=False)

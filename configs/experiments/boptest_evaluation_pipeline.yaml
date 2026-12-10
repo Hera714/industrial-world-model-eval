@@ -1,0 +1,90 @@
+protocol: configs/experiments/boptest_frozen_evaluation.yaml
+residual_protocol: configs/experiments/boptest_residual_mlp_evaluation.yaml
+expected_checkpoints: 11
+expected_closed_loop_runs: 204
+run_directory: reports/boptest_prediction_control/results/reproduction
+verify:
+- command:
+  - scripts/check_boptest_frozen_protocol.py
+- command:
+  - scripts/check_boptest_open_loop.py
+- command:
+  - scripts/check_boptest_observation_robustness.py
+  - --include-residual
+- command:
+  - scripts/check_boptest_mpc.py
+- command:
+  - scripts/check_boptest_closed_loop.py
+- command:
+  - scripts/summarize_boptest_residual_extension.py
+- command:
+  - -m
+  - unittest
+  - tests.test_boptest_fallback
+- &id001
+  command:
+  - scripts/check_boptest_policy_ranking.py
+- command:
+  - -m
+  - unittest
+  - tests.test_boptest_policy_ranking
+- &id002
+  command:
+  - scripts/bootstrap_boptest_results.py
+report:
+- command:
+  - scripts/summarize_boptest_residual_extension.py
+- command:
+  - scripts/rank_boptest_residual_fixed_plans.py
+- *id001
+- command:
+  - scripts/analyze_prediction_control_consistency.py
+- command:
+  - scripts/plot_boptest_results.py
+  - --all-models
+- command:
+  - scripts/evaluate_boptest_degradation.py
+- *id002
+- command:
+  - scripts/report_boptest_acceptance.py
+reproduce:
+- command:
+  - scripts/check_boptest_service_contract.py
+- command:
+  - scripts/check_boptest_fallback.py
+- command:
+  - scripts/check_boptest_energy_accounting.py
+- command:
+  - scripts/check_boptest_deployed_fmu.py
+- command:
+  - scripts/collect_boptest_transitions.py
+- command:
+  - scripts/train_boptest_dynamics.py
+- command:
+  - scripts/train_boptest_residual_extension.py
+- command:
+  - scripts/evaluate_boptest_open_loop.py
+- command:
+  - scripts/evaluate_boptest_open_loop.py
+  env: &id003
+    BOPTEST_MODELS_MANIFEST: reports/boptest_prediction_control/results/residual_mlp/models.json
+    BOPTEST_OPEN_OUTPUT: reports/boptest_prediction_control/results/residual_mlp/open_loop
+- command:
+  - scripts/run_boptest_closed_loop.py
+- command:
+  - scripts/run_boptest_closed_loop.py
+  - --goal-shift
+- command:
+  - scripts/run_boptest_closed_loop.py
+  - --robustness
+- command:
+  - scripts/run_boptest_closed_loop.py
+  env: *id003
+- command:
+  - scripts/run_boptest_closed_loop.py
+  - --goal-shift
+  env: *id003
+- command:
+  - scripts/run_boptest_closed_loop.py
+  - --robustness
+  env: *id003

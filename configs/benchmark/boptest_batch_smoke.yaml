@@ -4,12 +4,12 @@ model:
   - name: persistence
     kind: persistence
     checkpoint:
-      path: reports/week6/results/training/persistence.pt
+      path: reports/boptest_prediction_control/results/training/persistence.pt
       sha256: e694c3a9a716860947c443151678800588e0f879f2022fbc2b2ecd207ef811f2
   - name: arx
     kind: arx
     checkpoint:
-      path: reports/week6/results/training/arx.pt
+      path: reports/boptest_prediction_control/results/training/arx.pt
       sha256: 08dbf7ac2a67fb916050f472e1e7f1983bbd755c5d360808b06a060870a7b33e
   history_steps: 16
   device: cpu
@@ -53,7 +53,7 @@ env:
   episode_steps: 8
   area_m2: 192.0
   assets:
-    path: reports/week6/results/assets/manifest.json
+    path: reports/boptest_prediction_control/results/assets/manifest.json
     sha256: 68d47e8628ed24de43cf7546c9811989460631423bf8bf30b6e0a0e6592a0e5e
   action:
     point: oveTSet_u
@@ -66,7 +66,7 @@ env:
 dataset:
   mode: online
   manifest:
-    path: configs/benchmark/manifests/boptest_week6.json
+    path: configs/benchmark/manifests/boptest_full_benchmark.json
     sha256: be36a387b8cd1c55a442f84b6b71bd945e1dc9a2c31635196686db16745b05a5
   train_split: train
   validation_split: val

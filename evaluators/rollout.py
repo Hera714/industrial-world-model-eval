@@ -1,4 +1,6 @@
+from benchmark.paths import evidence_path
 """在完整 episode 内选共同起点，比较真实状态输入与模型自由递推。"""
+from benchmark.paths import resolve_path
 import json
 import numpy as np
 
@@ -124,7 +126,7 @@ def summarize_rollout_metrics(metrics):
     return summarize_episode_metrics(metrics)
 
 
-def evaluate_week5_rollouts(config_path, root='.', device='cpu'):
+def evaluate_thermal_rollouts(config_path, root='.', device='cpu'):
     """冻结热工主实验：两种模式×两种天气信息集，输出逐步及关键 horizon 指标。"""
     from pathlib import Path
     import hashlib
@@ -136,12 +138,12 @@ def evaluate_week5_rollouts(config_path, root='.', device='cpu'):
     if config['environment'] != 'simple_thermal':
         raise ValueError('Frozen thermal evaluator only')
     for relative, expected in config['sha256'].items():
-        if hashlib.sha256((root/relative).read_bytes()).hexdigest() != expected:
+        if hashlib.sha256((evidence_path(root, relative)).read_bytes()).hexdigest() != expected:
             raise ValueError(f'Frozen file changed: {relative}')
     splits = config['data']['split_ids']
     if any(set(splits[a]) & set(splits[b]) for a, b in (('train', 'val'), ('train', 'test'), ('val', 'test'))):
         raise ValueError('Overlapping episode splits')
-    frame = pd.read_csv(root/config['data']['directory']/'test.csv', skipinitialspace=True)
+    frame = pd.read_csv(resolve_path(root, config['data']['directory'])/'test.csv', skipinitialspace=True)
     frame.columns = frame.columns.str.strip()
     frame['episode_id'] = frame.episode_id.str.strip()
     if set(frame.episode_id) != set(splits['test']) or len(splits['test']) != config['origins']['expected_test_episodes']:
@@ -159,7 +161,7 @@ def evaluate_week5_rollouts(config_path, root='.', device='cpu'):
         episodes.append((episode_id, arrays, json.loads(episode.iloc[0].environment_config)))
         origins.extend(dict(episode_id=episode_id, source_step=k, policy=episode.iloc[0].policy,
                             initial_air_c=float(arrays[0][0, 0])) for k in range(count))
-    output = root/config['output']/'rollout'
+    output = resolve_path(root, config['output'])/'rollout'
     output.mkdir(parents=True, exist_ok=True)
     metric_rows = []; failures = []; validity_events = []; validity_origins = []
     for spec in config['models']:
@@ -234,7 +236,7 @@ def evaluate_week5_rollouts(config_path, root='.', device='cpu'):
         future_inputs='Recorded applied actions; known load; outdoor according to separately named condition')
     (output/'protocol_snapshot.json').write_text(json.dumps(snapshot, indent=2))
     print(f'Saved rollout results: {output}', flush=True)
-    from scripts.summarize_week5 import summarize_folder
+    from scripts.summarize_thermal_rollout import summarize_folder
     summarize_folder(output)
     return summary
 

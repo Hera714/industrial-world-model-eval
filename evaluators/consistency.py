@@ -19,8 +19,8 @@ def compare_prediction_control(prediction, control, reference_episodes):
                         cost_a=a.cost,cost_b=b.cost,energy_a=a.energy_kwh,energy_b=b.energy_kwh,
                         comfort_a=a.comfort_degree_hours,comfort_b=b.comfort_degree_hours,
                         fallback_a=a.fallback_count,fallback_b=b.fallback_count,cost_gap=a.cost-b.cost,
-                        trace_a='reports/week6/results/closed_loop/'+a.run_id+'.csv',
-                        trace_b='reports/week6/results/closed_loop/'+b.run_id+'.csv'))
+                        trace_a='reports/boptest_prediction_control/results/closed_loop/'+a.run_id+'.csv',
+                        trace_b='reports/boptest_prediction_control/results/closed_loop/'+b.run_id+'.csv'))
     return paired,summary,pd.DataFrame(cases).sort_values('cost_gap',ascending=False)
 
 

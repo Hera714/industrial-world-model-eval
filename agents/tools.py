@@ -1,4 +1,5 @@
 """Agent 工具：先校验参数和受控配置，再调用确定性评测与审核。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 import copy,hashlib,json,yaml
 from benchmark.config import validate_config
@@ -10,8 +11,8 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def validate_candidate(config):
     policy=yaml.safe_load((ROOT/'configs/agent/policy.yaml').read_text())
-    template=yaml.safe_load((ROOT/policy['template']).read_text())
-    full=yaml.safe_load((ROOT/'configs/benchmark/boptest_week6.yaml').read_text())
+    template=yaml.safe_load((resolve_path(ROOT, policy['template'])).read_text())
+    full=yaml.safe_load((ROOT/'configs/benchmark/boptest_full_benchmark.yaml').read_text())
     candidate=copy.deepcopy(config)
     # 仅允许从已冻结检查点选择模型；其余运行语义必须与短评测模板一致。
     allowed={m['name']:m for m in full['model']['instances']}

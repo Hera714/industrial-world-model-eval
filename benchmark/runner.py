@@ -1,4 +1,5 @@
 """总说明：一个配置完成预检、模型加载、BOPTEST 采集/控制、开环/排序评测及独立 run 报告。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 import json
 import hashlib
@@ -182,7 +183,7 @@ def run_benchmark(config, root=None, env_factory=ConfiguredBoptestEnv, resume_fr
     root = Path(root or Path(__file__).resolve().parents[1]).resolve()
     cfg = load_config(config, root) if isinstance(config, (str, Path)) else validate_config(config, root)
     # 跨任务依赖与回放动作先检查，不能等服务启动后才发现配置无法执行。
-    ledger = json.loads((root/cfg['dataset']['manifest']['path']).read_text())
+    ledger = json.loads((resolve_path(root, cfg['dataset']['manifest']['path'])).read_text())
     entries = {e['episode_id']: e for e in ledger['episodes']}
     for eid in cfg['dataset']['evaluation_episodes']:
         if entries[eid]['context_steps'] != cfg['env']['context_steps']:
@@ -196,7 +197,7 @@ def run_benchmark(config, root=None, env_factory=ConfiguredBoptestEnv, resume_fr
                 or 'clean' not in matrix['closed_loop']['conditions']):
             raise ValueError('Ranking requires matching clean closed-loop episodes')
     for eid in cfg['dataset']['evaluation_episodes']:
-        frame = pd.read_csv(root/entries[eid]['file']['path'])
+        frame = pd.read_csv(resolve_path(root, entries[eid]['file']['path']))
         count = cfg['env']['context_steps'] + (cfg['env']['episode_steps'] if cfg['dataset']['mode'] == 'online' else 0)
         actions = frame.action_applied_c.to_numpy()[:count]
         lo, hi = cfg['env']['action']['bounds']
@@ -212,7 +213,7 @@ def run_benchmark(config, root=None, env_factory=ConfiguredBoptestEnv, resume_fr
         if old_hashes['config_sha256'] != hashlib.sha256(snapshot.encode()).hexdigest():
             raise ValueError('Resume configuration hash mismatch')
         for relative, expected in old_hashes['files'].items():
-            file = (root / relative).resolve()
+            file = (resolve_path(root, relative)).resolve()
             if not file.is_relative_to(root) or hashlib.sha256(file.read_bytes()).hexdigest() != expected:
                 raise ValueError('Resume input hash mismatch: '+relative)
     with RunArtifacts(cfg, root, tracking_config=tracking_config) as run, capture_console(run):
@@ -229,7 +230,7 @@ def run_benchmark(config, root=None, env_factory=ConfiguredBoptestEnv, resume_fr
                 print(f"{context['model']} {context['episode']} {context['condition']} step={context['step']}", flush=True)
 
         def recorded(eid):
-            frame = pd.read_csv(root/entries[eid]['file']['path'])
+            frame = pd.read_csv(resolve_path(root, entries[eid]['file']['path']))
             if not np.array_equal(frame.source_step.to_numpy(), np.arange(len(frame))):
                 raise ValueError('Nonconsecutive episode steps: '+eid)
             return frame

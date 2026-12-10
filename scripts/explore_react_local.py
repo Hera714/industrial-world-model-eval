@@ -17,6 +17,6 @@ def main():
     for name,digest in manifest['metadata_sha256'].items():assert hashlib.sha256((folder/name).read_bytes()).hexdigest()==digest
     model=LocalGenerator(str(folder),manifest['revision']);decide=LocalToolDecider(model)
     result=run_react('在 BOPTEST 中测试 arx',decide,max_turns=4,tool=safe_tool)
-    output=ROOT/'reports/week8/react_real_exploration.json';output.write_text(json.dumps(dict(model=manifest['repository'],revision=manifest['revision'],mode='dry_run',result=result),ensure_ascii=False,indent=2))
+    output=ROOT/'reports/agent_orchestration/react_real_exploration.json';output.write_text(json.dumps(dict(model=manifest['repository'],revision=manifest['revision'],mode='dry_run',result=result),ensure_ascii=False,indent=2))
     print(output)
 if __name__=='__main__':main()

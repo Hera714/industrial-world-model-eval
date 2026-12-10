@@ -1,4 +1,4 @@
-"""Week 1：时间对齐、无未来泄漏的预处理及直接多步预测窗口。"""
+"""time series forecasting：时间对齐、无未来泄漏的预处理及直接多步预测窗口。"""
 from __future__ import annotations
 
 import argparse
@@ -99,7 +99,7 @@ def build_dataset(df, history=144, horizon=24, features=FEATURES, fill_limit=6):
 def main():
     parser = argparse.ArgumentParser(description="构造无未来泄漏的时序预测窗口")
     parser.add_argument("--data", default="data/raw/energydata_complete.csv")
-    parser.add_argument("--output", default="data/processed/week1")
+    parser.add_argument("--output", default="data/processed/appliances_forecasting")
     parser.add_argument("--history", type=int, default=144)
     parser.add_argument("--horizon", type=int, default=24)
     args = parser.parse_args()

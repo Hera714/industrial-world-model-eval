@@ -1,6 +1,6 @@
 # BOPTEST 构建修改归档
 
-固定上游版本和 FMU 摘要见 reports/week6/results/assets/manifest.json。
+固定上游版本和 FMU 摘要见 reports/boptest_prediction_control/results/assets/manifest.json。
 
 在相同上游 commit 的干净 checkout 中运行 `git apply deployment/boptest/local-build.patch`（补丁路径须相对于当前目录正确解析）。补丁包含本地 APT 镜像、非交互时区和本地 Miniconda 校验改动。
 

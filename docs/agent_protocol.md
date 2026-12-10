@@ -1,8 +1,8 @@
-# Week 8 Agent 协议（初版）
+# agent orchestration Agent 协议（初版）
 
 ## 职责与数据流
 
-用户提出自然语言任务；LLM 产生结构化意图和工具调用建议。受控代码以固定模板生成候选配置，先执行 Schema、白名单、资源约束及 Week 7 完整预检，再启动 Runner。环境推进、预测、指标计算与结果审核均由确定性代码完成；LLM 可解释审核结果但不能修改数值或将失败标记成成功。
+用户提出自然语言任务；LLM 产生结构化意图和工具调用建议。受控代码以固定模板生成候选配置，先执行 Schema、白名单、资源约束及 benchmark engineering 完整预检，再启动 Runner。环境推进、预测、指标计算与结果审核均由确定性代码完成；LLM 可解释审核结果但不能修改数值或将失败标记成成功。
 
 ## 输入和输出
 
@@ -10,7 +10,7 @@
 
 ## 白名单和上限
 
-`configs/agent/policy.yaml` 冻结 BOPTEST 案例、模型类型、工具和资源上限；模型只能选择已有检查点，不能提交任意路径、URL、shell 命令或修改白名单。动作范围、单位、数据分块和模型输入信息集沿用 Week 7 配置契约。用户要求超出支持范围时返回明确错误，不能悄悄改写意图。
+`configs/agent/policy.yaml` 冻结 BOPTEST 案例、模型类型、工具和资源上限；模型只能选择已有检查点，不能提交任意路径、URL、shell 命令或修改白名单。动作范围、单位、数据分块和模型输入信息集沿用 benchmark engineering 配置契约。用户要求超出支持范围时返回明确错误，不能悄悄改写意图。
 
 ## 工具与失败
 
@@ -35,4 +35,4 @@
 
 当调用方将 `require_approval` 设为 true，或模型数量超过 `configs/agent/policy.yaml` 中的 2 个阈值时，图会在执行前使用 LangGraph interrupt 返回候选配置和 `config_sha256`；这一阈值是项目的预算规则，并非通用风险标准。普通流水线和 ReAct 循环遇到超过阈值的配置会拒绝执行并要求使用审批图。审批方应查看具体配置，再以 `Command(resume={"approved": True, "config_sha256": 摘要})` 恢复；拒绝或摘要不一致不会执行。执行节点再次检查摘要，运行工具也要求绑定摘要并重新验证白名单和输入哈希；摘要作为内部函数参数传递，不在模型可调用的工具 Schema 中。
 
-`build_graph` 接受外部 checkpointer。使用 SQLite 的 `SqliteSaver` 可在进程重启后恢复；同一线程使用相同 `thread_id`，并保持数据库文件。默认内存 checkpointer 仅适用于进程内测试。SQLite 跨连接恢复、错误摘要拒绝已有测试；真实 LLM 会话经用户批准后已完成 BOPTEST 和审核，独立复核见 `reports/week8/graph_approved_verification.json`。
+`build_graph` 接受外部 checkpointer。使用 SQLite 的 `SqliteSaver` 可在进程重启后恢复；同一线程使用相同 `thread_id`，并保持数据库文件。默认内存 checkpointer 仅适用于进程内测试。SQLite 跨连接恢复、错误摘要拒绝已有测试；真实 LLM 会话经用户批准后已完成 BOPTEST 和审核，独立复核见 `reports/agent_orchestration/graph_approved_verification.json`。

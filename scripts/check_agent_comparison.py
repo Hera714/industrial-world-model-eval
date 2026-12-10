@@ -12,12 +12,12 @@ from agents.result_auditor import audit_run
 
 
 def main():
-    cases_path = ROOT / 'data/agent_eval/week8_cases.json'
+    cases_path = ROOT / 'data/agent_eval/agent_request_cases.json'
     cases = json.loads(cases_path.read_text(encoding='utf-8'))['cases']
     digest = hashlib.sha256(cases_path.read_bytes()).hexdigest()
     inputs = {
-        'rule': ROOT / 'reports/week8/rule_real_evaluation.json',
-        'llm': ROOT / 'reports/week8/local_llm_real_evaluation.json',
+        'rule': ROOT / 'reports/agent_orchestration/rule_real_evaluation.json',
+        'llm': ROOT / 'reports/agent_orchestration/local_llm_real_evaluation.json',
     }
     loaded = {name: json.loads(path.read_text(encoding='utf-8')) for name, path in inputs.items()}
     checks = []
@@ -67,7 +67,7 @@ def main():
                 check(f"{name}:{case['id']}:config_read", False, str(exc))
         if case['expected_action'] == 'generate_and_validate':
             check(f"pair:{case['id']}:config", len(pair) == 2 and pair[0] == pair[1], '配对配置相同')
-    output = ROOT / 'reports/week8/comparison_reaudit.json'
+    output = ROOT / 'reports/agent_orchestration/comparison_reaudit.json'
     result = {'passed': all(c['passed'] for c in checks), 'dataset_sha256': digest,
               'runs_audited': len(seen_runs), 'checks': checks}
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')

@@ -85,6 +85,7 @@ import numpy as np
 import pandas as pd
 import torch,yaml
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from benchmark.paths import resolve_path
 from simulators.boptest_control import BoptestControlEnv,measurement_state
 from controllers.boptest_mpc import stage_cost
 from controllers.mpc import create_boptest_mpc
@@ -95,7 +96,7 @@ from metrics.control import calculate_boptest_control_metrics
 
 def run_boptest_episode(cfg,episode,spec,condition='clean'):
     """服务异常保存部分轨迹并报错；只有完整回合才写 complete 清单，便于可靠续跑。"""
-    base=ROOT/cfg['output'];output=base/'closed_loop';output.mkdir(parents=True,exist_ok=True)
+    base=resolve_path(ROOT, cfg['output']);output=base/'closed_loop';output.mkdir(parents=True,exist_ok=True)
     name=spec['name'];runid=f'{episode["episode_id"]}__{name}__{condition}';path=output/(runid+'.csv');meta=path.with_suffix('.json')
     if path.exists() and meta.exists() and json.loads(meta.read_text()).get('status')=='complete':
         saved=json.loads(meta.read_text())

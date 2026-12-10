@@ -5,6 +5,7 @@ import argparse, copy, hashlib, json, subprocess, sys, os, fcntl
 import yaml
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from benchmark.paths import resolve_path
 from benchmark.config import load_config
 from benchmark.artifacts import atomic_write
 
@@ -24,10 +25,10 @@ def main():
     parser.add_argument('--workers',type=int,default=2)
     args=parser.parse_args()
     if not 1<=args.workers<=16: parser.error('workers 必须在 1..16')
-    cfg=load_config(ROOT/args.config,ROOT)
+    cfg=load_config(resolve_path(ROOT, args.config),ROOT)
     if set(cfg['evaluator']['tasks'])-{'closed_loop','robustness'}:
         parser.error('此入口仅支持闭环/鲁棒性矩阵，请先在配置中选择这两类任务')
-    folder=(ROOT/args.output).resolve()
+    folder=(resolve_path(ROOT, args.output)).resolve()
     if not folder.is_relative_to(ROOT): parser.error('output 必须位于项目内')
     folder.mkdir(parents=True,exist_ok=True)
     lock=(folder/'.coordinator.lock').open('a')
@@ -35,13 +36,13 @@ def main():
     except BlockingIOError: parser.error('此批次仍有协调器或子进程运行')
     # 配置校验已验证哈希；再把实际数据、资产与源码指纹固定在批次清单中。
     references=[cfg['dataset']['manifest'],cfg['env']['assets']]+[m['checkpoint'] for m in cfg['model']['instances']]
-    ledger=json.loads((ROOT/cfg['dataset']['manifest']['path']).read_text())
+    ledger=json.loads((resolve_path(ROOT, cfg['dataset']['manifest']['path'])).read_text())
     references += [e['file'] for e in ledger['episodes']]
-    assets=json.loads((ROOT/cfg['env']['assets']['path']).read_text())
+    assets=json.loads((resolve_path(ROOT, cfg['env']['assets']['path'])).read_text())
     references += [dict(path=p,sha256=h) for p,h in assets['sha256'].items()]
-    inputs={r['path']:hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest() for r in references}
+    inputs={r['path']:hashlib.sha256((resolve_path(ROOT, r['path'])).read_bytes()).hexdigest() for r in references}
     for directory in ('benchmark','evaluators','models','controllers','metrics','simulators'):
-        for file in (ROOT/directory).glob('*.py'):
+        for file in (resolve_path(ROOT, directory)).glob('*.py'):
             inputs[str(file.relative_to(ROOT))]=hashlib.sha256(file.read_bytes()).hexdigest()
     inputs['run_benchmark.py']=hashlib.sha256((ROOT/'run_benchmark.py').read_bytes()).hexdigest()
     provenance=dict(configuration=cfg,inputs=inputs)

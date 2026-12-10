@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class BenchmarkLoadersTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.config = load_config(ROOT / 'configs/benchmark/boptest_week6.yaml', ROOT)
+        cls.config = load_config(ROOT / 'configs/benchmark/boptest_full_benchmark.yaml', ROOT)
         cls.models = load_models(cls.config, ROOT)
 
     def test_all_models_shapes_and_legacy_equivalence(self):

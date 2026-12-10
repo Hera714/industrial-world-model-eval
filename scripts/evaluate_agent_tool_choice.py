@@ -12,7 +12,7 @@ from agents.react_llm import LocalToolDecider
 
 
 def main():
-    cases_file = ROOT / 'data/agent_eval/week8_cases.json'
+    cases_file = ROOT / 'data/agent_eval/agent_request_cases.json'
     cases = json.loads(cases_file.read_text(encoding='utf-8'))['cases']
     manifest = json.loads((ROOT / 'configs/agent/local_model_manifest.json').read_text())
     model_path = ROOT / 'external/qwen-agent'
@@ -24,7 +24,7 @@ def main():
         if hashlib.sha256((model_path / name).read_bytes()).hexdigest() != expected:
             raise ValueError('模型元数据哈希不匹配：' + name)
     decider = LocalToolDecider(LocalGenerator(str(model_path), revision=manifest['revision']))
-    destination = ROOT / 'reports/week8/tool_choice_first_action.json'
+    destination = ROOT / 'reports/agent_orchestration/tool_choice_first_action.json'
     rows = []
     for case in cases:
         started = time.perf_counter()

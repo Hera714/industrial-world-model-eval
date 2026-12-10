@@ -16,7 +16,7 @@
 | 固定计划排序 | 11 个模型 × 8 个日期 × 12 条固定计划 = **1,056 次计划评分**，不是闭环回合 |
 | 实验工程 | YAML 配置与资产校验、统一 Runner、Docker、MLflow 追踪、LangGraph 受约束编排 |
 
-规模依据：[BOPTEST 实验报告](reports/week6/week6.md)、[数据协议](docs/week6_protocol.md)、[流水线](reports/week7/week7.md)和 [Agent 报告](reports/week8/week8.md)。
+规模依据：[BOPTEST 实验报告](reports/boptest_prediction_control/evaluation_report.md)、[数据协议](docs/boptest_evaluation_protocol.md)、[流水线](reports/benchmark_engineering/evaluation_report.md)和 [Agent 报告](reports/agent_orchestration/agent_evaluation_report.md)。
 
 ## System Architecture
 
@@ -45,7 +45,7 @@ flowchart LR
 
 模型使用统一接口：16 步 × 12 特征的历史输入，预测下一步 5 个公开观测及区间电耗。训练尺度仅在训练时间块拟合，验证集早停。
 
-Random Shooting MPC 采样 **256 条动作序列**，用世界模型递推 **12 步（3 小时）**，选择最低预测成本计划的第一个动作；在 BOPTEST 获取真实反馈后重新规划。动作设定值为 18–24 °C，成本综合舒适度、能耗和动作变化；无有效候选、超时或异常时释放到内置控制。Persistence 虽接入相同接口，但不能据此视为学会了动作响应。完整定义见[评测协议](docs/week6_protocol.md)。
+Random Shooting MPC 采样 **256 条动作序列**，用世界模型递推 **12 步（3 小时）**，选择最低预测成本计划的第一个动作；在 BOPTEST 获取真实反馈后重新规划。动作设定值为 18–24 °C，成本综合舒适度、能耗和动作变化；无有效候选、超时或异常时释放到内置控制。Persistence 虽接入相同接口，但不能据此视为学会了动作响应。完整定义见[评测协议](docs/boptest_evaluation_protocol.md)。
 
 ## Evaluation Protocol
 
@@ -65,7 +65,7 @@ flowchart LR
 | Fixed-plan Ranking | 同日期相同历史与天气，评价 12 条实际策略计划的 5 小时成本 | 排序一致性、regret、有效计划数和可选日期数 |
 | Closed-loop Control | 模型接入相同预算 MPC，动作在 BOPTEST 执行 | 舒适度、能耗、动作变化成本、决策耗时和 fallback |
 
-预测误差、计划排序与闭环成本不能互相替代。regret 必须连同有效候选和可选日期数解释，无候选日期不填零 regret。见[固定计划排序说明](reports/week6/results/residual_mlp/policy_ranking/acceptance_notes.md)。
+预测误差、计划排序与闭环成本不能互相替代。regret 必须连同有效候选和可选日期数解释，无候选日期不填零 regret。见[固定计划排序说明](reports/boptest_prediction_control/results/residual_mlp/policy_ranking/acceptance_notes.md)。
 
 ## Main Results
 
@@ -80,16 +80,16 @@ flowchart LR
 | MLP，seed 43 | 1.170 °C | 46.79 | 28.33 kWh | 13.66 °C·h |
 | Residual MLP，seed 44 | 1.518 °C | 42.43 | 38.46 kWh | 3.84 °C·h |
 
-综合成本是舒适度、能耗和动作变化的加权实验评分，**不是实际电费**。完整 11 个实例、逐日期结果与配对案例见 [BOPTEST 报告](reports/week6/week6.md)及[一致性案例](reports/week6/results/consistency/cases.md)。
+综合成本是舒适度、能耗和动作变化的加权实验评分，**不是实际电费**。完整 11 个实例、逐日期结果与配对案例见 [BOPTEST 报告](reports/boptest_prediction_control/evaluation_report.md)及[一致性案例](reports/boptest_prediction_control/results/consistency/cases.md)。
 
-![原始报告中的预测误差与闭环成本对照](reports/week6/results/consistency/prediction_vs_control.png)
+![原始报告中的预测误差与闭环成本对照](reports/boptest_prediction_control/results/consistency/prediction_vs_control.png)
 
 上图直接引用原有结果图，本次整理未重新生成或修改实验数值。跨日期均值只能作描述，不能确定排序反转的原因。详细证据入口：
 
-- [204 个闭环回合的完整比较表](reports/week6/results/residual_mlp/control_comparison.csv)
-- [1,056 次固定计划评分的验收汇总](reports/week6/results/residual_mlp/policy_ranking/acceptance_summary.csv)
-- [日期块配对 bootstrap 与小样本边界](reports/week6/results/bootstrap/README.md)
-- [全项目结果与来源索引](reports/week8/week8.md)
+- [204 个闭环回合的完整比较表](reports/boptest_prediction_control/results/residual_mlp/control_comparison.csv)
+- [1,056 次固定计划评分的验收汇总](reports/boptest_prediction_control/results/residual_mlp/policy_ranking/acceptance_summary.csv)
+- [日期块配对 bootstrap 与小样本边界](reports/boptest_prediction_control/results/bootstrap/README.md)
+- [全项目结果与来源索引](reports/agent_orchestration/agent_evaluation_report.md)
 
 ## Quick Start
 
@@ -106,7 +106,7 @@ python -c 'from benchmark.config import load_config; load_config("configs/benchm
 
 # 离线短单元测试，不需要运行 BOPTEST 服务
 python -m unittest tests.test_metrics tests.test_boptest_control \
-  tests.test_week6_control tests.test_agent_errors tests.test_agent_eval \
+  tests.test_boptest_fallback tests.test_agent_errors tests.test_agent_eval \
   tests.test_agent_schemas tests.test_agent_react_guard tests.test_intervals
 ```
 
@@ -125,7 +125,7 @@ python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 新结果写入独立的 `reports/runs/<run-id>/`，包含配置、版本、输入哈希、指标、轨迹、日志和失败上下文。将 `<run-id>` 替换为实际目录名后检查：
 
 ```bash
-python scripts/check_week7.py --run reports/runs/<run-id>
+python scripts/check_benchmark_run.py --run reports/runs/<run-id>
 ```
 
 ### Lightweight Offline Results Reproduction
@@ -140,13 +140,13 @@ python -m pip install matplotlib
 bash scripts/reproduce_main_results.sh --plot
 ```
 
-冻结输入合计约 **419 KiB**，不需要下载大型原始预测或检查点才能运行此入口。入口读取 `reports/week6/results/residual_mlp/` 的闭环比较表、固定计划评分与验收表，以及 `consistency/` 的88行配对记录、参考均值与案例；输入及 SHA256 见[离线结果清单](configs/benchmark/manifests/offline_results.json)。复用现有配对和排序函数，核对 **5 类、11 实例、204 回合 = 17 内置参考 + 187 模型回合、1,056 次评分尝试**；同时重算实际有效评分数、可选日期、条件排序一致率及相对同池最优计划的 regret。
+冻结输入合计约 **419 KiB**，不需要下载大型原始预测或检查点才能运行此入口。入口读取 `reports/boptest_prediction_control/results/residual_mlp/` 的闭环比较表、固定计划评分与验收表，以及 `consistency/` 的88行配对记录、参考均值与案例；输入及 SHA256 见[迁移后离线结果清单](configs/benchmark/manifests/offline_results_migrated.json)。复用现有配对和排序函数，核对 **5 类、11 实例、204 回合 = 17 内置参考 + 187 模型回合、1,056 次评分尝试**；同时重算实际有效评分数、可选日期、条件排序一致率及相对同池最优计划的 regret。
 
 每次创建独立的 `.local/offline-results/verified-*/`，输出重算 CSV 和 `verification.json`，**不覆盖冻结数据或以前输出**。可用 `--output <新目录>` 指定位置；缺文件、哈希/格式/身份/计数不一致返回非零状态。图为 **11 实例 × 8 日期 = 88 个模型—日期配对**，展示 day160/292/340 的逐实例均值；这三个日期依天气支持范围选择，非按结果挑选。开环20步末端温度RMSE与12步滚动MPC动作及反馈协议不同，只作描述性对照。预测表没有逐行checkpoint哈希，名称/seed与冻结清单一致不能替代重新验证预测时的加载身份。
 
 ### Full BOPTEST Reproduction
 
-轻量入口直接读取已保存配对表中的RMSE，不从逐起点误差重新计算；其原生成链为 `analyze_week6_consistency.py` 读取 `residual_mlp/open_comparison.csv`。上述轻量命令不重新认证全部原始轨迹、共享天气或模型推理。重新采集、训练与真实闭环，以及 `check_week6_closed_loop.py` / `check_week6_policy_ranking.py` 的全轨迹验收，仍需各自完整资产；真实仿真另需 Docker、BOPTEST 服务及冻结配置。见[完整复现指南](docs/setup_reproduction.md)。
+轻量入口直接读取已保存配对表中的RMSE，不从逐起点误差重新计算；其原生成链为 `analyze_prediction_control_consistency.py` 读取 `residual_mlp/open_comparison.csv`。上述轻量命令不重新认证全部原始轨迹、共享天气或模型推理。重新采集、训练与真实闭环，以及 `check_boptest_closed_loop.py` / `check_boptest_policy_ranking.py` 的全轨迹验收，仍需各自完整资产；真实仿真另需 Docker、BOPTEST 服务及冻结配置。见[完整复现指南](docs/setup_reproduction.md)。
 
 GitHub Actions 执行静态检查和上述短单元测试；完整服务集成需另行准备 BOPTEST 和冻结资产，再执行 `BOPTEST_INTEGRATION=1 python -m unittest tests.test_benchmark_integration`。
 
@@ -165,15 +165,15 @@ configs/          冻结模型、环境、实验和 Benchmark 配置
 data/             采集、预处理、时间切分与已保存数据
 reports/          原始轨迹、指标、图表及研究报告
 scripts/          采集、训练、评测、校验和复现辅助入口
-  legacy/week1/   历史时序预测探索
-  legacy/week2/   自建热工环境与控制探索
+  legacy/time_series_forecasting/   历史时序预测探索
+  legacy/thermal_control/   自建热工环境与控制探索
 deployment/       BOPTEST、Benchmark 和 Agent 容器配置
 docs/             架构、协议、资产和复现文档
 tests/            单元、集成与回归测试
 .github/          自动化检查
 ```
 
-早期探索脚本见[历史脚本说明](scripts/legacy/README.md)。它们保留研究过程，当前 BOPTEST 推荐入口是 `run_benchmark.py`，无需先执行 Week 1 / 2 脚本。
+早期探索脚本见[历史脚本说明](scripts/legacy/README.md)。它们保留研究过程，当前 BOPTEST 推荐入口是 `run_benchmark.py`。目录和当前命令已按技术内容命名；旧路径、历史冻结清单及原版配置的追溯方式见[路径迁移说明](docs/path_migration.md)。
 
 ## Limitations and Reproducibility
 
@@ -181,7 +181,7 @@ tests/            单元、集成与回归测试
 - 时间块隔离与训练支持范围检查不保证联合分布完全一致；不同日期、信息集与成本定义的结果需分别解释。训练种子和重叠窗口不当作新的物理 episode。
 - 模型可能产生无效能耗或触发 fallback。限幅、软约束与释放控制是实验机制，不能代替实际设备安全设计。
 - 传感器噪声与缺失是仿真 / 客户端观测扰动，不能直接外推为真实硬件故障验证。
-- Agent 是受约束的实验编排工具。在 20 条参与开发的用例中，规则流程和本地 LLM 配合固定编排各完成 6/6 条合法请求的仿真与审核；自主选择首个工具的严格评分为 7/20。这不是独立泛化测试，也不是全自主科研系统。见 [Agent 评测](reports/week8/agent_eval.md)。
+- Agent 是受约束的实验编排工具。在 20 条参与开发的用例中，规则流程和本地 LLM 配合固定编排各完成 6/6 条合法请求的仿真与审核；自主选择首个工具的严格评分为 7/20。这不是独立泛化测试，也不是全自主科研系统。见 [Agent 评测](reports/agent_orchestration/agent_eval.md)。
 - 本地构建补丁还依赖未分发的外部资产，仅 clone 仓库不能保证重建历史镜像。见[复现指南](docs/setup_reproduction.md)和[产物保存策略](docs/artifact_policy.md)。
 
 ## References and License

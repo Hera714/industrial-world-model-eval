@@ -76,7 +76,7 @@ class ConfiguredMPC:
             lo, hi = cfg['env']['action']['bounds']
             rng = np.random.default_rng(cfg['seed']['candidate']['base'] + step)
             actions = np.repeat(rng.uniform(lo, hi, (count, int(np.ceil(horizon / hold)))), hold, axis=1)[:, :horizon]
-            # 保留 Week6 的确定性候选，并在配置改变动作界时确保候选合法。
+            # 保留 boptest prediction control 的确定性候选，并在配置改变动作界时确保候选合法。
             for i, value in enumerate((lo, 20., 21., 22., hi)):
                 actions[i] = np.clip(value, lo, hi)
             windows = np.repeat(history[None], count, axis=0)
@@ -214,7 +214,7 @@ def run_session(config, episode, recorded, model, name, condition, emit, progres
 
 
 def frame_arrays(frame):
-    """沿用 Week6 的 5观测+当前动作+6外生字段；目标含下一观测与本步原生能耗。"""
+    """沿用 boptest prediction control 的 5观测+当前动作+6外生字段；目标含下一观测与本步原生能耗。"""
     states = np.stack(frame.state.map(json.loads))
     weather = np.stack(frame.exogenous.map(json.loads))
     features = np.column_stack([states, frame.action_applied_c.to_numpy(), exogenous_features(weather, frame.timestamp.to_numpy())])
@@ -231,7 +231,7 @@ def predict_window(model, features, start, horizon, config, condition, mode):
     faults = config['evaluator']['faults']
     fault = faults.get(condition, {})
     for i in range(length):
-        # 噪声污染完整初始历史；缺失在起点才开始，与 Week6 窗口语义保持一致。
+        # 噪声污染完整初始历史；缺失在起点才开始，与 boptest prediction control 窗口语义保持一致。
         active = 0 if fault.get('kind') == 'temperature_noise' or i == length - 1 else -1
         _, history[i, :5], _, previous = corrupt_observation(history[i, :5], condition, faults, rng, previous, active)
     weather = features[start, 6:8].copy()

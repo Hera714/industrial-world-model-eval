@@ -4,7 +4,7 @@ from models.dynamics_base import DynamicsModel
 
 class LinearDynamics(DynamicsModel):
     def __init__(self, exogenous_dim=1):
-        # 默认一维室外温度，兼容 Week 2；Week 4 显式设为 2。
+        # 默认一维室外温度，兼容 thermal control；action conditioned dynamics 显式设为 2。
         super().__init__(2, 1, exogenous_dim)
     def fit(self, state, action, outdoor, next_state):
         x,u,d=self.inputs(state,action,outdoor); y=np.asarray(next_state,float)

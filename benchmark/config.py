@@ -1,4 +1,5 @@
 """总说明：Week7统一配置离线预检，仿真连接前校验必填项、单位、范围、时间支持与文件哈希。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 from urllib.parse import urlparse
 import copy
@@ -35,7 +36,7 @@ def choice(value, options, path):
 def checked_path(root, relative, path):
     if not isinstance(relative, str) or not relative:
         raise ConfigurationError(f'{path}: expected nonempty project-relative path')
-    target = (root / relative).resolve()
+    target = (resolve_path(root, relative)).resolve()
     if Path(relative).is_absolute() or not target.is_relative_to(root):
         raise ConfigurationError(f'{path}: must stay inside project root')
     return target
@@ -136,7 +137,7 @@ def validate_config(config, root, verify_files=True):
         import torch
         for spec in model['instances']:
             try:
-                checkpoint=torch.load(root/spec['checkpoint']['path'],map_location='cpu',weights_only=True)
+                checkpoint=torch.load(resolve_path(root, spec['checkpoint']['path']),map_location='cpu',weights_only=True)
             except Exception as error:
                 raise ConfigurationError(f"model.instances.{spec['name']}: invalid checkpoint: {error}") from error
             from benchmark.loaders import check_checkpoint_dimensions

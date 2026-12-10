@@ -1,4 +1,5 @@
 """确定性审核 run 产物、哈希、单位及指标数值；不会修改指标。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 import hashlib,json,math,csv
 import yaml
@@ -24,7 +25,7 @@ def audit_run(directory):
         check('config_hash',hashlib.sha256(snapshot).hexdigest()==hashes.get('config_sha256'),'config.yaml')
         root=Path(__file__).resolve().parents[1]
         for relative,digest in hashes.get('files',{}).items():
-            file=(root/relative).resolve()
+            file=(resolve_path(root, relative)).resolve()
             ok=file.is_relative_to(root) and file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest()==digest
             check('input_hash:'+relative,ok,file)
         check('input_manifest_nonempty',bool(hashes.get('files')),'input_hashes.json')

@@ -1,4 +1,5 @@
 """总说明：审核 Agent 会话与 benchmark 运行配置、步骤和最终审核之间的可追溯关系。"""
+from benchmark.paths import resolve_path
 from pathlib import Path
 import hashlib,json
 import yaml
@@ -28,7 +29,7 @@ def audit_session(session_directory):
             candidate=Path(relative)
             if candidate.is_absolute() or len(candidate.parts)!=3 or candidate.parts[:2]!=('reports','runs') or candidate.name in ('.','..'):
                 raise ValueError('会话 run 相对路径非法')
-            run=(ROOT/candidate).resolve()
+            run=(resolve_path(ROOT, candidate)).resolve()
             if not run.is_relative_to((ROOT/'reports/runs').resolve()):raise ValueError('会话 run 越界')
             check('portable_run_path',run.is_dir(),relative)
         else:

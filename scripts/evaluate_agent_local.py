@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse,hashlib,json,sys,time
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from benchmark.paths import resolve_path
 from agents.local_llm import LocalGenerator
 from agents.tools import invoke
 from evaluators.agent import score_cases
@@ -16,8 +17,8 @@ def main():
     with (directory/manifest['weight']).open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
     if digest!=manifest['weight_sha256']:raise ValueError('模型哈希不符')
     generator=LocalGenerator(str(directory),revision=manifest['revision'])
-    cases_path=ROOT/'data/agent_eval/week8_cases.json';cases=json.loads(cases_path.read_text())['cases'];outcomes=[]
-    output=ROOT/args.output;output.parent.mkdir(parents=True,exist_ok=True)
+    cases_path=ROOT/'data/agent_eval/agent_request_cases.json';cases=json.loads(cases_path.read_text())['cases'];outcomes=[]
+    output=resolve_path(ROOT, args.output);output.parent.mkdir(parents=True,exist_ok=True)
     for case in cases:
         start=time.perf_counter();row=dict(id=case['id'],tool_choice_evaluated=False,execution_evaluated=False,executed=False,audit_passed=False,trace=[],calls=1)
         try:

@@ -18,7 +18,7 @@ Git 中保留什么，需要同时考虑复现、证据和仓库体积。当前�
 
 ## 2026-12-10 只读资产审计
 
-基准提交 `8b179d2ca8a2d4576c708c987b3fef11056f47aa` 的完整Git树共有 **3,502 个普通文件、1,223,751,511 字节**（约1.224 GB，非Git历史体积）。其中 Week5 results 为815,049,705字节，Week6 results为201,959,581字节；data/processed为45,169,339字节，reports/runs为36,885,038字节，reports/mlruns为130,418字节，reports/week8为1,750,835字节。
+基准提交 `8b179d2ca8a2d4576c708c987b3fef11056f47aa` 的完整Git树共有 **3,502 个普通文件、1,223,751,511 字节**（约1.224 GB，非Git历史体积）。其中 dynamics evaluation results 为815,049,705字节，boptest prediction control results为201,959,581字节；data/processed为45,169,339字节，reports/runs为36,885,038字节，reports/mlruns为130,418字节，reports/week8为1,750,835字节。
 
 同Git blob重复路径内容理论上约36,056,538字节；Git对象已去重，且路径可能承担追溯用途，不能直接据此删除。逐episode/跨seed指标、校准/投影派生表、图表、运行副本可作为重建或外置候选，但本轮确认可立即安全削减的体积为 **0 B**。完整本地审计清单记录最大30文件、对象身份、可用SHA256、引用和MLflow路径候选；未实体下载的大文件尚未重算SHA256，因此没有可直接执行的迁移包。
 
@@ -32,11 +32,11 @@ MLflow原记录含本地绝对URI和用户名目录，保留原件以维持追�
 
 | 文件 | 约 | 建议 |
 | --- | ---: | --- |
-| `reports/week5/results/projection/rollout/metrics_by_episode.csv` | 80 MiB | 逐 episode 明细；确认审核需求后可考虑外置，汇总表继续保留 |
-| `reports/week5/results/rollout/metrics_by_episode.csv` | 58 MiB | 同上，不能假设有汇总表就可以丢掉 |
-| `reports/week5/results/projection/rollout/metrics_by_episode_across_seeds.csv` | 40 MiB | 先核查被哪些脚本和报告引用 |
-| `reports/week5/results/rollout/metrics_by_episode_across_seeds.csv` | 32 MiB | 先核查被哪些脚本和报告引用 |
-| `reports/week1/week1_results/predictions.csv` | 30 MiB | 评估是否需要整份预测作为可追溯证据，再决定是否外置 |
-| `reports/week6/results/open_loop/raw_predictions.npz` | 25 MiB | 原始开环预测，若外置需保留版本、下载方法和校验值 |
+| `reports/dynamics_evaluation/results/projection/rollout/metrics_by_episode.csv` | 80 MiB | 逐 episode 明细；确认审核需求后可考虑外置，汇总表继续保留 |
+| `reports/dynamics_evaluation/results/rollout/metrics_by_episode.csv` | 58 MiB | 同上，不能假设有汇总表就可以丢掉 |
+| `reports/dynamics_evaluation/results/projection/rollout/metrics_by_episode_across_seeds.csv` | 40 MiB | 先核查被哪些脚本和报告引用 |
+| `reports/dynamics_evaluation/results/rollout/metrics_by_episode_across_seeds.csv` | 32 MiB | 先核查被哪些脚本和报告引用 |
+| `reports/time_series_forecasting/baseline_results/predictions.csv` | 30 MiB | 评估是否需要整份预测作为可追溯证据，再决定是否外置 |
+| `reports/boptest_prediction_control/results/open_loop/raw_predictions.npz` | 25 MiB | 原始开环预测，若外置需保留版本、下载方法和校验值 |
 
 GitHub 对普通 Git 中超过 50 MiB 的文件给出警告，超过 100 MiB 的文件会被阻止；具体限制与外置方式见 [GitHub 官方文档](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。本次保留这些文件，避免影响已有结果复核。

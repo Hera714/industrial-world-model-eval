@@ -12,9 +12,9 @@ from agents.result_auditor import audit_run
 
 
 def main():
-    pending = json.loads((ROOT / 'reports/week8/graph_approval_pending.json').read_text(encoding='utf-8'))
+    pending = json.loads((ROOT / 'reports/agent_orchestration/graph_approval_pending.json').read_text(encoding='utf-8'))
     expected_hash = pending['details']['config_sha256']
-    with sqlite3.connect(ROOT / 'reports/week8/graph.sqlite', check_same_thread=False) as connection:
+    with sqlite3.connect(ROOT / 'reports/agent_orchestration/graph.sqlite', check_same_thread=False) as connection:
         graph = build_graph(checkpointer=SqliteSaver(connection))
         snapshot = graph.get_state({'configurable': {'thread_id': 'week8-approval-demo'}})
         state = snapshot.values
@@ -34,7 +34,7 @@ def main():
     result = {'passed': all(checks.values()), 'checks': checks, 'nodes': names,
               'approved_config_hash': expected_hash, 'run_directory': str(run),
               'failed_run_checks': [c for c in audit['checks'] if not c['passed']]}
-    output = ROOT / 'reports/week8/graph_approved_verification.json'
+    output = ROOT / 'reports/agent_orchestration/graph_approved_verification.json'
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['passed'] else 1
