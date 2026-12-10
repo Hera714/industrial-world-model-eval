@@ -4,7 +4,6 @@
 
 基于 [BOPTEST](https://github.com/ibpsa/project1-boptest) 楼宇物理仿真、动作条件动力学模型与模型预测控制（MPC）的统一评测项目。核心问题是：**预测误差更低的世界模型，是否一定能够实现更好的规划控制？** 项目将状态预测、固定计划排序与真实仿真反馈下的闭环控制分别评测，用配置、轨迹、模型哈希和确定性指标追溯结果。
 
-*Does better state prediction lead to better planning and closed-loop control?*
 
 ## Highlights
 
