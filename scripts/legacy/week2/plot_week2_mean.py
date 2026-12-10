@@ -1,5 +1,7 @@
 # 总说明：对三个已完成的配对场景逐时刻求均值，展示温度与动作的场景间波动。
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import csv
 import numpy as np
 import matplotlib

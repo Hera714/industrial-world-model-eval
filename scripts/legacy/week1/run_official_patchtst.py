@@ -1,5 +1,9 @@
 """官方 PatchTST 自监督预训练 + T1 监督微调；独立通道共享编码器。"""
-import json, random, sys
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
+import json, random
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -7,7 +11,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 from metrics.prediction import mae, rmse, error_by_horizon
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'external/PatchTST/PatchTST_self_supervised'))
 from src.models.patchTST import PatchTST
 from src.callback.patch_mask import create_patch, random_masking

@@ -1,5 +1,7 @@
 # 总说明：对比相同初始状态和随机扰动下，不同固定加热功率的 144 小时温度轨迹。
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import csv
 import numpy as np
 import matplotlib

@@ -1,6 +1,8 @@
 # 总说明：从实际 LQR/MPC 回合生成分场景统计、动作限幅图和中文实验报告。
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -44,7 +46,7 @@ def main():
     '故障注入日志记录了高温、低温、非法动作、限幅、无有效候选、超时和模型异常。MPC 时间预算仅在预测步之间检查；异常记录类型和消息，并返回规则后备。安全边界是演示参数，不可用于真实设备。','',
     '见 [实验配置](results/lqr_safety/config.json)、[故障注入](results/lqr_safety/failure_injection.json)、[逐回合指标](results/lqr_safety/episode_metrics.csv) 与同目录原始轨迹。','',
     '## 复现','', '在项目目录执行：','',
-    '    conda activate mvp','    python run_week2_lqr_safety.py','    python plot_week2_lqr_safety.py','    python -m unittest discover -s tests','']
+    '    conda activate mvp','    python scripts/legacy/week2/run_week2_lqr_safety.py','    python scripts/legacy/week2/plot_week2_lqr_safety.py','    python -m unittest discover -s tests','']
     Path('reports/week2/lqr_safety.md').write_text('\n'.join(lines),encoding='utf-8')
     print(df.groupby('controller')[['cumulative_cost','tracking_mae_c','energy_kwh','lqr_clipped_count','safety_interventions']].mean().to_string())
 if __name__=='__main__': main()

@@ -1,4 +1,8 @@
-"""Week 1 三个直接多步预测基线：先验证选择，再评估测试集。"""
+
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
 import json
 from pathlib import Path
 import numpy as np

@@ -1,4 +1,8 @@
 """P1：训练集时序诊断及固定 Persistence 的验证残差预测区间。"""
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
 import json
 from pathlib import Path
 import numpy as np

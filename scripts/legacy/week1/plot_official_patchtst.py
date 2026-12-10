@@ -1,5 +1,9 @@
 """官方 PatchTST 的预测诊断和基于验证残差的经验区间。"""
-import json, sys
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
+import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -7,9 +11,9 @@ import torch
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from run_week1_intervals import residual_interval
+from scripts.legacy.week1.run_week1_intervals import residual_interval
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'external/PatchTST/PatchTST_self_supervised'))
 from src.models.patchTST import PatchTST
 from src.callback.patch_mask import create_patch

@@ -1,4 +1,8 @@
 """TimesFM 3.0 零样本：同一批 UCI 测试窗口、T1 历史和 24 步预测。"""
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
 import json, os, time
 from pathlib import Path
 from importlib.metadata import version
@@ -8,7 +12,7 @@ import torch
 import timesfm
 from metrics.prediction import mae, rmse, error_by_horizon
 
-ROOT=Path(__file__).resolve().parent; DATA=ROOT/'data/processed/week1'; OUT=ROOT/'reports/week1/week1_p2/timesfm'
+ROOT=Path(__file__).resolve().parents[3]; DATA=ROOT/'data/processed/week1'; OUT=ROOT/'reports/week1/week1_p2/timesfm'
 
 def load_npz(path):
     with np.load(path,allow_pickle=False) as f: return {k:f[k] for k in f.files}

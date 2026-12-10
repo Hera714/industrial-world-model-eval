@@ -2,6 +2,8 @@
 # 总说明：运行固定加热功率的可复现示例，保存完整状态、观测和噪声轨迹。
 import csv
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from simulators.simple_thermal import SimpleThermalEnv
 
 def main():

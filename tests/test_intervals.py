@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from run_week1_intervals import residual_interval
+from scripts.legacy.week1.run_week1_intervals import residual_interval
 class IntervalTest(unittest.TestCase):
     def test_per_horizon_quantiles(self):
         y=np.array([[1,10],[2,20],[3,30]],float); p=np.zeros_like(y); t=np.array([[10,100]],float)

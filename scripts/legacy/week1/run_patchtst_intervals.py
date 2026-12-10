@@ -1,4 +1,8 @@
 """使用保存的 PatchTST 权重和验证残差评估经验预测区间。"""
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
 import json
 from pathlib import Path
 import numpy as np
@@ -8,7 +12,7 @@ from torch import nn
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from run_week1_intervals import residual_interval
+from scripts.legacy.week1.run_week1_intervals import residual_interval
 
 class SavedPatchTST(nn.Module):
     def __init__(self,cfg):

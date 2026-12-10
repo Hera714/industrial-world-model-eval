@@ -2,6 +2,8 @@
 import csv
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')

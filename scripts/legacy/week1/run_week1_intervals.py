@@ -1,14 +1,11 @@
 """用验证残差为已训练的 Week 1 基线分别构造经验预测区间。"""
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
 import json
 from pathlib import Path
 import numpy as np
-import pandas as pd
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-import torch
-from torch import nn
-from sklearn.linear_model import Ridge
 
 DATA=Path('data/processed/week1'); BASE=Path('reports/week1_baselines'); OUT=Path('reports/week1_p1/model_intervals')
 
@@ -24,6 +21,15 @@ def load(name):
     with np.load(DATA/f'{name}.npz',allow_pickle=False) as f: return {k:f[k] for k in f.files}
 
 def main():
+    # Keep optional training/plotting dependencies out of the reusable interval helper.
+    import pandas as pd
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import torch
+    from torch import nn
+    from sklearn.linear_model import Ridge
+
     OUT.mkdir(parents=True,exist_ok=True)
     meta=json.loads((DATA/'metadata.json').read_text()); config=json.loads((BASE/'config.json').read_text())
     train,val,test=(load(n) for n in ('train','val','test'))

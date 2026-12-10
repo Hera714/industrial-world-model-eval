@@ -1,4 +1,8 @@
 """P1 PatchTST 与相同 T1 历史信息集的线性及保持基线对比。"""
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
+
 import json
 from pathlib import Path
 import numpy as np

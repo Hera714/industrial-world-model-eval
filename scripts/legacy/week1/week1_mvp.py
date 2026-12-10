@@ -1,8 +1,12 @@
-# Week 1 时序预测 MVP：使用 UCI 数据预测未来室内温度 T1。
+
 # 流程：检查数据 → 时间切分及训练集标准化 → 构造窗口 → 训练三个基线
 #       → 测试集评测 → 保存逐窗口预测、图表和配置。
 # 本实验直接预测未来 24 步，只使用历史观测，不包含控制动作或自由递推。
-# 运行：conda activate mvp && python week1_mvp.py
+# 运行：conda activate mvp && python scripts/legacy/week1/week1_mvp.py
+
+import sys
+from pathlib import Path as _ProjectPath
+sys.path.insert(0, str(_ProjectPath(__file__).resolve().parents[3]))
 
 import json, random
 from pathlib import Path
@@ -18,7 +22,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 # 第 1 步：设置项目路径、输出目录、历史长度和预测长度。
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "reports/week1_results"
 OUT.mkdir(parents=True, exist_ok=True)
 L, H = 144, 24
