@@ -91,6 +91,8 @@ flowchart LR
 - [日期块配对 bootstrap 与小样本边界](reports/boptest_prediction_control/results/bootstrap/README.md)
 - [全项目结果与来源索引](reports/agent_orchestration/agent_evaluation_report.md)
 
+<a id="quick-start"></a>
+
 ## 快速开始
 
 ### 1. 环境准备与离线测试
