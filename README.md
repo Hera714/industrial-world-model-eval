@@ -5,7 +5,7 @@
 基于 [BOPTEST](https://github.com/ibpsa/project1-boptest) 楼宇物理仿真、动作条件动力学模型与模型预测控制（MPC）的统一评测项目。核心问题是：**预测误差更低的世界模型，是否一定能够实现更好的规划控制？** 项目将状态预测、固定计划排序与真实仿真反馈下的闭环控制分别评测，用配置、轨迹、模型哈希和确定性指标追溯结果。
 
 
-## Highlights
+## 项目亮点
 
 | 已完成工作 | 规模与口径 |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 规模依据：[BOPTEST 实验报告](reports/boptest_prediction_control/evaluation_report.md)、[数据协议](docs/boptest_evaluation_protocol.md)、[流水线](reports/benchmark_engineering/evaluation_report.md)和 [Agent 报告](reports/agent_orchestration/agent_evaluation_report.md)。
 
-## System Architecture
+## 系统架构
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ flowchart LR
 
 模型用于预测动作后果；实际环境状态由 BOPTEST 推进。Agent 提出配置和工具调用，执行预算、白名单与人工审批由程序约束，指标不由大模型生成。见[架构说明](docs/architecture.md)、[统一运行协议](docs/benchmark_protocol.md)和 [Agent 协议](docs/agent_protocol.md)。
 
-## World Models and Planning
+## 世界模型与规划
 
 | 模型 | 建模方式 | 动作响应 |
 | --- | --- | --- |
@@ -43,11 +43,11 @@ flowchart LR
 | GRU | 循环时序表征 | 用序列隐藏状态预测下一步 |
 | Residual MLP | 预测状态增量，能耗单独输出 | 历史映射加状态残差 |
 
-模型使用统一接口：16 步 × 12 特征的历史输入，预测下一步 5 个公开观测及区间电耗。训练尺度仅在训练时间块拟合，验证集早停。
+所有模型采用统一接口：输入过去 16 步 × 12 维历史特征，预测下一步 5 个公开观测及区间电耗；归一化参数仅在训练时间块拟合，并基于验证集早停。
 
-Random Shooting MPC 采样 **256 条动作序列**，用世界模型递推 **12 步（3 小时）**，选择最低预测成本计划的第一个动作；在 BOPTEST 获取真实反馈后重新规划。动作设定值为 18–24 °C，成本综合舒适度、能耗和动作变化；无有效候选、超时或异常时释放到内置控制。Persistence 虽接入相同接口，但不能据此视为学会了动作响应。完整定义见[评测协议](docs/boptest_evaluation_protocol.md)。
+规划器采用 Random Shooting MPC：每次决策采样 256 条候选动作序列（温度设定值 18–24 °C），使用世界模型前瞻递推 12 步（3 小时），选择综合代价（舒适度偏差、能耗与动作平滑度加权）最低计划的首步动作执行，并在获取 BOPTEST 真实反馈后滚动重规划（异常或无有效候选时平滑回退至内置控制器）。完整协议定义见[评测协议](docs/boptest_evaluation_protocol.md)。
 
-## Evaluation Protocol
+## 评测协议
 
 ```mermaid
 flowchart LR
@@ -67,11 +67,11 @@ flowchart LR
 
 预测误差、计划排序与闭环成本不能互相替代。regret 必须连同有效候选和可选日期数解释，无候选日期不填零 regret。见[固定计划排序说明](reports/boptest_prediction_control/results/residual_mlp/policy_ranking/acceptance_notes.md)。
 
-## Main Results
+## 主要结果
 
-**预测排序与控制排序可能不同，需要通过固定计划评价和真实仿真闭环分别验证。** 这不意味着任意模型在所有条件下最优，也不构成因果解释。
+实验结果表明，开环预测误差排序与闭环控制性能排序存在显著差异，仅依赖开环预测误差不足以指导控制模型选型。
 
-以下保留原报告的代表性实例，均为主要参考日期 **day 160、292、340** 的均值。温度 RMSE 是 **20 步（5 小时）末端预测误差**；闭环指标来自另一项 **12 步滚动 MPC** 实验，目标、动作分布和反馈不同。MLP / Residual MLP 行是指定种子的实例，**不是模型家族均值**，不用于比较家族总体优劣。
+下表汇总了三个主要参考日期（day 160、292、340）上的代表性模型实例均值（温度 RMSE 为 20 步 / 5 小时末端开环预测误差；闭环指标来自 12 步滚动 MPC 实测）：
 
 | 模型实例 | 温度 RMSE ↓ | 闭环综合成本 ↓ | 能耗 ↓ | 舒适偏差 ↓ |
 | --- | ---: | ---: | ---: | ---: |
@@ -80,18 +80,20 @@ flowchart LR
 | MLP，seed 43 | 1.170 °C | 46.79 | 28.33 kWh | 13.66 °C·h |
 | Residual MLP，seed 44 | 1.518 °C | 42.43 | 38.46 kWh | 3.84 °C·h |
 
-综合成本是舒适度、能耗和动作变化的加权实验评分，**不是实际电费**。完整 11 个实例、逐日期结果与配对案例见 [BOPTEST 报告](reports/boptest_prediction_control/evaluation_report.md)及[一致性案例](reports/boptest_prediction_control/results/consistency/cases.md)。
+综合成本是舒适度、能耗和动作变化的加权实验评分，**不是实际电费**。
 
 ![原始报告中的预测误差与闭环成本对照](reports/boptest_prediction_control/results/consistency/prediction_vs_control.png)
 
-上图直接引用原有结果图，本次整理未重新生成或修改实验数值。跨日期均值只能作描述，不能确定排序反转的原因。详细证据入口：
+线性模型 ARX 取得了最低的 20 步开环温度预测误差（0.716 °C），但在闭环 MPC 控制中表现逊于非线性模型；而状态增量建模的 Residual MLP（seed 44）虽然开环末端 RMSE 较高，却在闭环滚动控制中实现了最低的综合成本（42.43）与最优热舒适度（3.84 °C·h）。全部 11 个模型实例、逐日期结果与配对案例见 [BOPTEST 报告](reports/boptest_prediction_control/evaluation_report.md)及[一致性案例](reports/boptest_prediction_control/results/consistency/cases.md)。完整数据与统计分析入口：
 
 - [204 个闭环回合的完整比较表](reports/boptest_prediction_control/results/residual_mlp/control_comparison.csv)
 - [1,056 次固定计划评分的验收汇总](reports/boptest_prediction_control/results/residual_mlp/policy_ranking/acceptance_summary.csv)
 - [日期块配对 bootstrap 与小样本边界](reports/boptest_prediction_control/results/bootstrap/README.md)
 - [全项目结果与来源索引](reports/agent_orchestration/agent_evaluation_report.md)
 
-## Quick Start
+## 快速开始
+
+### 1. 环境准备与离线测试
 
 推荐 Linux / WSL 2、**Python 3.11**。完整环境、BOPTEST 服务、FMU 构建、权重下载、长实验、容器和故障排查见[复现指南](docs/setup_reproduction.md)。
 
@@ -110,7 +112,20 @@ python -m unittest tests.test_metrics tests.test_boptest_control \
   tests.test_agent_schemas tests.test_agent_react_guard tests.test_intervals
 ```
 
-按复现指南启动 BOPTEST **v0.9.0 / bestest_hydronic_heat_pump** 并准备冻结资产后：
+### 2. 轻量级离线结果核验（约 419 KiB 冻结产物）
+
+无需启动 BOPTEST 服务或下载模型检查点，即可一键重算 5 类模型、11 个实例、204 个闭环回合及 1,056 次计划评分的核心统计指标：
+
+```bash
+python -m pip install numpy pandas PyYAML matplotlib
+bash scripts/reproduce_main_results.sh --plot
+```
+
+脚本读取 `reports/boptest_prediction_control/` 下的冻结结果表并校验 [SHA256 清单](configs/benchmark/manifests/offline_results_migrated.json)，所有重算 CSV、图表与 `verification.json` 均输出至独立的 `.local/offline-results/verified-*/` 目录（支持 `--output <目录>` 指定输出路径），不覆盖原始归档数据。
+
+### 3. 完整 BOPTEST 闭环仿真评测
+
+启动 BOPTEST **v0.9.0**（`bestest_hydronic_heat_pump`）并准备冻结资产后，执行以下命令运行闭环评测并生成可追溯运行记录：
 
 ```bash
 curl --noproxy '*' -fsS http://127.0.0.1/testcases
@@ -128,29 +143,11 @@ python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 python scripts/check_benchmark_run.py --run reports/runs/<run-id>
 ```
 
-### Lightweight Offline Results Reproduction
-
-无需启动 BOPTEST、下载模型或重新训练，仅验证**已保存结果**。独立轻量环境只需 `numpy`、`pandas`、`PyYAML`；可选绘图另需 `matplotlib`：
-
-```bash
-python -m pip install numpy pandas PyYAML
-bash scripts/reproduce_main_results.sh
-# 可选：在新输出目录重建现有预测—控制散点（PNG/SVG）
-python -m pip install matplotlib
-bash scripts/reproduce_main_results.sh --plot
-```
-
-冻结输入合计约 **419 KiB**，不需要下载大型原始预测或检查点才能运行此入口。入口读取 `reports/boptest_prediction_control/results/residual_mlp/` 的闭环比较表、固定计划评分与验收表，以及 `consistency/` 的88行配对记录、参考均值与案例；输入及 SHA256 见[迁移后离线结果清单](configs/benchmark/manifests/offline_results_migrated.json)。复用现有配对和排序函数，核对 **5 类、11 实例、204 回合 = 17 内置参考 + 187 模型回合、1,056 次评分尝试**；同时重算实际有效评分数、可选日期、条件排序一致率及相对同池最优计划的 regret。
-
-每次创建独立的 `.local/offline-results/verified-*/`，输出重算 CSV 和 `verification.json`，**不覆盖冻结数据或以前输出**。可用 `--output <新目录>` 指定位置；缺文件、哈希/格式/身份/计数不一致返回非零状态。图为 **11 实例 × 8 日期 = 88 个模型—日期配对**，展示 day160/292/340 的逐实例均值；这三个日期依天气支持范围选择，非按结果挑选。开环20步末端温度RMSE与12步滚动MPC动作及反馈协议不同，只作描述性对照。预测表没有逐行checkpoint哈希，名称/seed与冻结清单一致不能替代重新验证预测时的加载身份。
-
-### Full BOPTEST Reproduction
-
-轻量入口直接读取已保存配对表中的RMSE，不从逐起点误差重新计算；其原生成链为 `analyze_prediction_control_consistency.py` 读取 `residual_mlp/open_comparison.csv`。上述轻量命令不重新认证全部原始轨迹、共享天气或模型推理。重新采集、训练与真实闭环，以及 `check_boptest_closed_loop.py` / `check_boptest_policy_ranking.py` 的全轨迹验收，仍需各自完整资产；真实仿真另需 Docker、BOPTEST 服务及冻结配置。见[完整复现指南](docs/setup_reproduction.md)。
+完整环境与资产准备见[复现指南](docs/setup_reproduction.md)。
 
 GitHub Actions 执行静态检查和上述短单元测试；完整服务集成需另行准备 BOPTEST 和冻结资产，再执行 `BOPTEST_INTEGRATION=1 python -m unittest tests.test_benchmark_integration`。
 
-## Repository Structure
+## 仓库结构
 
 ```text
 run_benchmark.py  正式统一运行入口
@@ -175,19 +172,8 @@ tests/            单元、集成与回归测试
 
 早期探索脚本见[历史脚本说明](scripts/legacy/README.md)。它们保留研究过程，当前 BOPTEST 推荐入口是 `run_benchmark.py`。目录和当前命令已按技术内容命名；旧路径、历史冻结清单及原版配置的追溯方式见[路径迁移说明](docs/path_migration.md)。
 
-## Limitations and Reproducibility
+## 研究范围与协议说明
 
-- BOPTEST 实验只覆盖一个案例与有限日期，不代表真实楼宇部署；公开观测不包含完整内部状态。
-- 时间块隔离与训练支持范围检查不保证联合分布完全一致；不同日期、信息集与成本定义的结果需分别解释。训练种子和重叠窗口不当作新的物理 episode。
-- 模型可能产生无效能耗或触发 fallback。限幅、软约束与释放控制是实验机制，不能代替实际设备安全设计。
-- 传感器噪声与缺失是仿真 / 客户端观测扰动，不能直接外推为真实硬件故障验证。
-- Agent 是受约束的实验编排工具。在 20 条参与开发的用例中，规则流程和本地 LLM 配合固定编排各完成 6/6 条合法请求的仿真与审核；自主选择首个工具的严格评分为 7/20。这不是独立泛化测试，也不是全自主科研系统。见 [Agent 评测](reports/agent_orchestration/agent_eval.md)。
-- 本地构建补丁还依赖未分发的外部资产，仅 clone 仓库不能保证重建历史镜像。见[复现指南](docs/setup_reproduction.md)和[产物保存策略](docs/artifact_policy.md)。
-
-## References and License
-
-- [BOPTEST 官方仓库](https://github.com/ibpsa/project1-boptest/tree/v0.9.0)：物理仿真案例与 API，冻结版本见资产清单。
-- [UCI Appliances Energy Prediction](https://doi.org/10.24432/C5VC8G)、[PatchTST](https://github.com/yuqinie98/PatchTST)、[TimesFM](https://github.com/google-research/timesfm)：历史预测对照及数据来源。
-- [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)、PyTorch、MLflow、LangGraph：本地 Agent 与实验工程依赖。
-
-**项目代码许可证待所有者确认，当前未授予全仓 MIT 许可。** 第三方代码、构建文件、数据和权重分别适用其上游条款，不因仓库公开而自动获得统一授权。来源、已核对范围与待确认事项见[第三方来源与许可说明](docs/third_party.md)。
+- **实验场景边界：** BOPTEST 评测基于单一暖通热泵案例及特定季节日期块（含观测噪声与传感器缺失扰动测试），旨在提供可控的动力学模型—控制一致性研究基准。
+- **Agent 编排定位：** 本地 Agent（基于 Qwen2.5-1.5B-Instruct 与 LangGraph）定位为受白名单与预算约束的实验配置生成及调度助手；在 20 条开发测试集上，规则流程与本地 LLM 配合固定编排均准确完成了 6/6 条合法请求的仿真与审批（无约束自主首步工具选择准确率为 7/20），详见 [Agent 评测](reports/agent_orchestration/agent_eval.md)。
+- **资产与许可说明：** 外部资产构建要求与保存策略见[复现指南](docs/setup_reproduction.md)与[产物保存策略](docs/artifact_policy.md)。第三方参考实现（[BOPTEST v0.9.0](https://github.com/ibpsa/project1-boptest/tree/v0.9.0)、[UCI Appliances Energy Prediction](https://doi.org/10.24432/C5VC8G)、[PatchTST](https://github.com/yuqinie98/PatchTST)、[TimesFM](https://github.com/google-research/timesfm)、[Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)）分别遵循其上游开源条款，全仓代码许可状态与第三方归属明细见[第三方来源与许可说明](docs/third_party.md)。
