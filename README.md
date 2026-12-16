@@ -13,7 +13,7 @@
 | 动力学建模 | 5 类模型、11 个模型实例：Persistence、ARX，以及 MLP / GRU / Residual MLP 各 3 个训练种子 |
 | Random Shooting MPC | 每次 256 条候选动作序列、12 步预测时域，15 分钟重新规划 |
 | 闭环控制 | 204 回合，**包含 17 个 embedded 内置控制参考回合**；39,168 个有效评分步 |
-| 固定计划排序 | 11 个模型 × 8 个日期 × 12 条固定计划 = **1,056 次计划评分**，不是闭环回合 |
+| 固定计划排序 | 11 个模型 × 8 个日期 × 12 条固定计划，共 **1,056 次同条件离线计划评分** |
 | 实验工程 | YAML 配置与资产校验、统一 Runner、Docker、MLflow 追踪、LangGraph 受约束编排 |
 
 规模依据：[BOPTEST 实验报告](reports/boptest_prediction_control/evaluation_report.md)、[数据协议](docs/boptest_evaluation_protocol.md)、[流水线](reports/benchmark_engineering/evaluation_report.md)和 [Agent 报告](reports/agent_orchestration/agent_evaluation_report.md)。
@@ -80,7 +80,7 @@ flowchart LR
 | MLP，seed 43 | 1.170 °C | 46.79 | 28.33 kWh | 13.66 °C·h |
 | Residual MLP，seed 44 | 1.518 °C | 42.43 | 38.46 kWh | 3.84 °C·h |
 
-综合成本是舒适度、能耗和动作变化的加权实验评分，**不是实际电费**。
+注：闭环综合成本为舒适度偏差、累计能耗与动作变化率的无量纲加权评价指标。
 
 ![原始报告中的预测误差与闭环成本对照](reports/boptest_prediction_control/results/consistency/prediction_vs_control.png)
 
@@ -144,8 +144,6 @@ python run_benchmark.py --config configs/benchmark/boptest_smoke.yaml
 ```bash
 python scripts/check_benchmark_run.py --run reports/runs/<run-id>
 ```
-
-完整环境与资产准备见[复现指南](docs/setup_reproduction.md)。
 
 GitHub Actions 执行静态检查和上述短单元测试；完整服务集成需另行准备 BOPTEST 和冻结资产，再执行 `BOPTEST_INTEGRATION=1 python -m unittest tests.test_benchmark_integration`。
 
