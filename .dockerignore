@@ -1,3 +1,4 @@
+# Keep the benchmark image build context limited to its dependency lock.
 *
 !deployment/
 !deployment/benchmark/

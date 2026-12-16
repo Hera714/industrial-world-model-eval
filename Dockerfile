@@ -1,4 +1,4 @@
-# 总说明：只安装评测运行依赖；代码和冻结实验资产由 Compose 挂载。
+# CPU benchmark runtime; Compose mounts source code and frozen experiment assets.
 FROM python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
